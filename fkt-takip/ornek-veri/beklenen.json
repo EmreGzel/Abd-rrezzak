@@ -1,0 +1,33 @@
+{
+ "Siparis_SP26-0412.pdf": {
+  "siparisNo": "SP26-0412",
+  "satir": 3,
+  "toplam": 65490.0,
+  "ongoru": false
+ },
+ "Siparis_SP26-0420.pdf": {
+  "siparisNo": "SP26-0420",
+  "satir": 40,
+  "toplam": 133634.3,
+  "ongoru": false,
+  "miktarToplam": 6970
+ },
+ "Ongoru_SP26-0421.pdf": {
+  "siparisNo": "SP26-0421",
+  "satir": 3,
+  "toplam": 277589.0,
+  "ongoru": true
+ },
+ "stokDepoToplam": {
+  "K12-4410-001": 300,
+  "K12-4410-002": 940,
+  "K12-5120-010": 40,
+  "K12-5120-011": 150,
+  "K12-6001-100": 120,
+  "K12-6001-101": 1050,
+  "K12-7300-005": 120,
+  "K12-8800-020": 225,
+  "K12-8800-021": 40,
+  "K12-9050-300": 900
+ }
+}

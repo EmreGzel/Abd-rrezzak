@@ -1,0 +1,17 @@
+{
+  "name": "fkt-siparis-takip",
+  "version": "1.0.0",
+  "description": "FKT tedarikçi sipariş takip",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/kabul.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "pdfjs-dist": "^4.10.38",
+    "qrcode": "^1.5.4"
+  },
+  "private": true
+}

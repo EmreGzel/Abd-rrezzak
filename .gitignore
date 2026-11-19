@@ -1,0 +1,5 @@
+node_modules/
+fkt-takip/yerel/
+fkt-takip/app/yerel/
+dist/
+*.log
