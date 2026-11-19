@@ -6,8 +6,13 @@ const { toISODate, toNum, normHead, normCode, round } = require('./util');
 let pdfjsP = null;
 function pdfjs() {
   if (!pdfjsP) {
+    // Yalnizca metin cikariyoruz; cizim (canvas) gerekmez. Bos tanimlar uyari ciktisini onler.
+    for (const n of ['DOMMatrix', 'ImageData', 'Path2D']) if (!globalThis[n]) globalThis[n] = class {};
     const p = require.resolve('pdfjs-dist/legacy/build/pdf.mjs');
-    pdfjsP = import(pathToFileURL(p).href);
+    const orig = { log: console.log, warn: console.warn };
+    const filt = (fn) => (...a) => { if (typeof a[0] === 'string' && /^Warning: Cannot (load|polyfill)/.test(a[0])) return; fn(...a); };
+    console.log = filt(orig.log); console.warn = filt(orig.warn);
+    pdfjsP = import(pathToFileURL(p).href).finally(() => { setTimeout(() => { console.log = orig.log; console.warn = orig.warn; }, 2000); });
   }
   return pdfjsP;
 }
@@ -29,7 +34,11 @@ const HEADERS = [
 
 async function extractLines(data) {
   const lib = await pdfjs();
-  const doc = await lib.getDocument({ data: new Uint8Array(data), useSystemFonts: false, isEvalSupported: false, disableFontFace: true, verbosity: 0 }).promise;
+  const base = path.dirname(require.resolve('pdfjs-dist/package.json'));
+  const doc = await lib.getDocument({
+    data: new Uint8Array(data), useSystemFonts: false, isEvalSupported: false, disableFontFace: true, verbosity: 0,
+    cMapUrl: path.join(base, 'cmaps') + path.sep, cMapPacked: true, standardFontDataUrl: path.join(base, 'standard_fonts') + path.sep,
+  }).promise;
   const pages = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const page = await doc.getPage(p);

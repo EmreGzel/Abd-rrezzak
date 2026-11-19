@@ -33,7 +33,7 @@ const fail = (e) => toast(e.message || String(e), 'err');
 // ------------------------------------------------------------------ Durum rozetleri (renk + simge + metin)
 const STATUS = {
   'GECİKTİ': ['s-late', '⚠'], '7 GÜN İÇİNDE': ['s-soon', '⏱'], 'BEKLİYOR': ['s-wait', '◷'], 'HAZIR': ['s-ready', '✓'], 'KAPANDI': ['s-closed', '■'], 'ÖNGÖRÜ': ['s-fc', '◇'],
-  'VAR': ['s-ready', '●'], 'KISMİ': ['s-soon', '◐'], 'YOK': ['s-late', '○'],
+  'VAR': ['s-ready', '●'], 'KISMİ': ['s-soon', '½'], 'YOK': ['s-late', '○'],
   'EMİRDE': ['s-ready', '⚙'], 'KISMEN EMİRDE': ['s-soon', '⚙'], 'PLANLANMAMIŞ': ['s-late', '!'],
   'PLANLANDI': ['s-wait', '◷'], 'URETIMDE': ['s-soon', '⚙'], 'TAMAMLANDI': ['s-ready', '✓'], 'IPTAL': ['s-closed', '✕'],
   'İŞLENDİ': ['s-ready', '✓'], 'ATLANDI': ['s-closed', '↷'], 'HATA': ['s-late', '✕'], 'ONAY BEKLİYOR': ['s-soon', '?'], 'GENEL GÖRÜNÜMDE YOK': ['s-nogg', '＋'],
@@ -208,9 +208,10 @@ function modal(title, body, buttons = [], o = {}) {
     const bg = document.createElement('div'); bg.className = 'modal-bg';
     bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${h(title)}" style="${o.wide ? 'max-width:980px' : ''}"><header><span>${h(title)}</span><button class="btn ghost sm" data-x aria-label="Kapat">✕</button></header><div class="body">${body}</div><footer>${buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-b="${i}" type="button">${h(b.t)}</button>`).join('')}</footer></div>`;
     document.body.appendChild(bg);
-    const close = (v) => { bg.remove(); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape' && document.querySelector('.modal-bg:last-of-type') === bg) close(null); };
+    const close = (v) => { document.removeEventListener('keydown', onKey); bg.remove(); resolve(v); };
     bg.querySelector('[data-x]').onclick = () => close(null);
-    bg.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(null); });
+    document.addEventListener('keydown', onKey);
     buttons.forEach((b, i) => {
       bg.querySelector(`[data-b="${i}"]`).onclick = async () => {
         if (!b.run) return close(b.v ?? i);

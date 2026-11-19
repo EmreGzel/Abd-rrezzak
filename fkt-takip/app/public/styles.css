@@ -165,3 +165,10 @@ details.hist summary{cursor:pointer;color:var(--brand-2);font-size:12px}
 .lbl .foot{margin-top:auto;display:flex;justify-content:space-between;font-size:8pt}
 .lbl-preview{background:#888;padding:12px;overflow:auto;border-radius:8px}
 .lbl-preview .lbl-page{background:#fff;transform-origin:top left;margin-bottom:12px}
+/* duzeltmeler */
+@media (min-width:861px){.btn.menu-btn{display:none}}
+table.t td.mono{white-space:nowrap}
+table.t th.mono{font-family:inherit}
+.kpi .l{flex-wrap:wrap}
+.kpi .pill{white-space:normal}
+@media print{html,body{background:#fff !important}}

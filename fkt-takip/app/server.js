@@ -21,7 +21,7 @@ function log(msg) {
 function fatal(e, where) {
   const msg = (e && e.stack) || String(e);
   console.error('\n==================== HATA ====================');
-  console.error(`${where || 'Açılış'} sırasında hata oluştu:\n${msg}`);
+  console.error(`${where || 'Açılış'} sırasında hata oluştu:\n${(e && e.message) || msg}`);
   console.error('==============================================');
   const target = LOG_FILE || path.join(os.tmpdir(), 'fkt-siparis-takip-hata.log');
   try { fs.appendFileSync(target, `[${stamp()}] ${where || 'Açılış'} HATASI: ${msg}${os.EOL}`); console.error(`Hata kaydı: ${target}`); } catch { /* */ }
@@ -157,4 +157,10 @@ function asClient(found, cfg) {
   setTimeout(() => process.exit(0), 1500);
 }
 
-main().catch((e) => { fatal(e, 'Açılış'); process.exitCode = 1; });
+main().catch((e) => {
+  fatal(e, 'Açılış'); process.exitCode = 1;
+  if (process.env.FKT_PAUSE_ON_ERROR && process.stdin.isTTY !== false) {
+    console.error('\nPencereyi kapatmak için Enter tuşuna basın...');
+    process.stdin.resume(); process.stdin.once('data', () => process.exit(1));
+  }
+});

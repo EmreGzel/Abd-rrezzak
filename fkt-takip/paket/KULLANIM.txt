@@ -1,0 +1,96 @@
+FKT SİPARİŞ TAKİP — KISA KULLANIM
+===================================
+
+1) KURULUM (bir kez, kurulum programı yok)
+-----------------------------------------
+- Zip'i bir klasöre çıkarın. Örnek: C:\FKT-Siparis-Takip  ya da ortak ağ klasörü.
+  (Zip'in içinden doğrudan çalıştırmayın; önce "Tümünü ayıkla" yapın.)
+- BASLAT.bat dosyasına çift tıklayın. Siyah bir pencere açılır, ardından tarayıcı açılır.
+  Bu pencere programın kendisidir: AÇIK kalmalı. Kapatırsanız program durur.
+- Windows güvenlik duvarı izin sorarsa "Özel ağlar" için İzin Ver deyin
+  (telefonların ve diğer bilgisayarların bağlanabilmesi için gerekir).
+- İlk açılışta:
+    a) İlk yönetici hesabını oluşturun (ad, kullanıcı adı, şifre).
+    b) Kurulum sihirbazı: 1 Klasörler -> 2 Genel görünüm -> 3 Stok tablosu -> 4 Sipariş PDF'leri.
+       * Veri klasörü: ekip birlikte çalışacaksa ortak ağ klasörü verin
+         (ör. \\SUNUCU\Ortak\FKT-Takip\veri).
+       * İzlenen klasör: buraya konan genel görünüm, stok ve PDF dosyaları her dakika
+         kendiliğinden işlenir.
+- Yönetim > Kullanıcılar ekranından ekip arkadaşlarını ekleyin.
+  Roller: Yönetici (her şey), Kullanıcı (işlem yapar), İzleyici (sadece görür).
+
+İnternet gerekmez. Program dosyaları: program\node.exe (Node.js'in resmi, imzalı
+Windows sürümü) ve program\app. Bilgisayara hiçbir şey kurulmaz.
+
+
+2) GÜNLÜK KULLANIM
+------------------
+- Yeni genel görünüm (ör. "ÇELİKLER 12B 18.11.2026.xlsx") ve yeni sipariş mektubu PDF'lerini
+  izlenen klasöre kopyalayın ya da Dosyalar ekranından yükleyin. Elle yazmaya gerek yok:
+    * PDF satırı genel görünümde aynı Evrak No + Malzeme Kodu (+ tarih/miktar) ile aranır;
+      bulunursa fiyat, resim no ve revizyon eklenir, bulunmazsa "GENEL GÖRÜNÜMDE YOK"
+      etiketiyle eklenir. Aynı dosya tekrar okunursa satır çoğalmaz.
+    * Yeni genel görünüm güncel değerleri yazar, listeden çıkan satırı kapatır.
+      Dosya adındaki tarih eski olan dosya atlanır.
+- Özet: açık, gecikmiş, 7 gün içinde, stokta hazır, genel görünümde olmayan satırlar ve
+  haftalık grafik.
+- Üretim · kalan iş: stokla kapanmayan satırlar. "Emir aç" ile üretim emri açın.
+- Üretim emirleri: Planlandı -> Üretimde -> Tamamlandı / İptal. "+ Üretim girişi" ile
+  üretilen miktarı girin (kısmi olabilir); miktar hemen stoğa eklenir.
+- Sevkiyat & etiket: "+ Sevkiyat girişi" (malzeme, miktar, irsaliye, koli adedi, koli içi).
+  Sevkiyat en erken terminli açık siparişe işlenir. Kaydedince A4'e iki etiket basılır;
+  etiketi sonradan "Etiket" düğmesiyle yeniden basabilirsiniz.
+- Stok & hareketler: elle stok girişi/çıkışı, sayım, tüm hareketlerin geçmişi.
+- Tüm satırlar: takip durumu ve not. Aynı alanı biri siz düzenlerken değiştirirse
+  çakışma uyarısı çıkar; kimin neyi yazdığını görüp karar verirsiniz.
+- Excel düğmesi (sağ üst): ERP genel görünüm formatında çıktı (PDF'ten gelen satırlar
+  en altta, sarı) + Üretim, Lojistik, Emirler, Stok, Hareketler, Sevkiyatlar sayfaları.
+- Telefon: Hesabım (veya Yönetim > Bağlantı) ekranındaki QR kodu aynı Wi-Fi'deki telefonla
+  okutun.
+
+STOK KURALI (Yönetim > Ayarlar'dan kapatılabilir, varsayılan AÇIK)
+  Stoğa ekler : üretim girişi, elle stok girişi, sayım / yeni stok tablosu.
+  Stoktan düşer: elle sevkiyat, yeni genel görünümde artan Gelen Miktar, genel görünümden
+                 çıkan satır (o satıra ayrılmış stok kadar).
+  İki kez düşmez: elle girilen sevkiyat ertesi gün genel görünümde Gelen artışı olarak
+                 görünürse, artış önce bu sevkiyatla netlenir; yalnızca fazlası düşülür.
+                 Aynı irsaliye + malzeme ikinci kez girilirse uyarı verilir.
+
+
+3) ORTAK ÇALIŞMA (birden fazla bilgisayar)
+------------------------------------------
+- Program klasörünü ortak ağ klasörüne koyup herkes oradaki BASLAT.bat'ı çalıştırabilir,
+  ya da her bilgisayara ayrı kopya koyup hepsinde aynı ortak veri klasörünü seçebilirsiniz.
+- Açılışta program sırayla: veri klasöründeki sunucu kaydına (sunucu.json), son bilinen
+  adrese, sonra yerel ağ taramasına bakar. Çalışan bir sunucu bulursa ona bağlanır
+  (pencere kendiliğinden kapanır, tarayıcı açılır). Bulamazsa kendisi sunucu olur.
+- Sabit bir sunucu bilgisayarı istiyorsanız: o bilgisayarda Yönetim > Bağlantı > Rol =
+  "Her zaman sunucu". Diğerlerinde "Otomatik" kalabilir veya "Her zaman istemci" +
+  sabit sunucu adresi.
+- Veriyi yalnızca sunucu olan bilgisayar yazar; diğerleri tarayıcıdan bağlanır.
+
+
+4) YEDEK
+--------
+- Her gün otomatik yedek alınır (veri klasörü\yedekler, son 30 gün tutulur).
+- Yönetim > Yedek & sıfırlama: yedek indir, yedekten geri yükle, sistemi sıfırla.
+  Sıfırlama "SIFIRLA" yazıp şifrenizle onaylanır ve öncesinde otomatik yedek alınır.
+
+
+5) SORUN GİDERME
+----------------
+- Pencere açılıp hata yazıyorsa: hata ekranda kalır ve şu dosyaya da yazılır:
+    yerel\log\fkt-takip.log
+  Program klasörüne yazılamıyorsa (ör. salt okunur ağ klasörü) yerel klasör otomatik
+  olarak %APPDATA%\FKT-Siparis-Takip olur; log da oradadır.
+- "Port 4780 kullanımda": program sıradaki portu (4781...) dener. Ekranda yazan adresi
+  kullanın.
+- Telefon bağlanamıyor: aynı Wi-Fi'de olun; Windows güvenlik duvarında node.exe için
+  "Özel ağ" izni verin; QR koddaki adresi tarayıcıya elle yazmayı deneyin.
+- Tarayıcı açılmadı: pencerede yazan adresi (http://localhost:4780) elle açın.
+- Bir PDF'in satırları eksik veya "Toplam TUTMUYOR" uyarısı var: Dosyalar ekranında
+  ayrıntı görünür. PDF'i yöneticinize iletin; kaynak dosya veri\yuklenen klasöründe saklanır.
+- Şifre unutuldu: yönetici, Yönetim > Kullanıcılar > Şifre sıfırla.
+- Antivirüs uyarısı: program\node.exe Node.js'in resmi imzalı dosyasıdır
+  (OpenJS Foundation). Gerekirse BT ekibinizden klasör için izin isteyin.
+- Ekran güncellenmiyor: sayfayı yenileyin (F5). Sunucu penceresinin açık olduğundan emin olun.

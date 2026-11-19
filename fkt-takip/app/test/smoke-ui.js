@@ -29,7 +29,7 @@ let srv;
   await pick(['Siparis_SP26-0412.pdf', 'Siparis_SP26-0420.pdf', 'Ongoru_SP26-0421.pdf'].map((f) => path.join(ORNEK, f)));
   await page.waitForFunction(() => document.querySelectorAll('#wz-res .pill').length === 3, null, { timeout: 60000 });
   console.log('PDF :', await page.textContent('#wz-res'));
-  await page.goto(B + '/#/kurulum/5'); await page.click('[data-act=wiz-done]');
+  await page.goto(B + '/#/kurulum/5'); await page.click('[data-act=wiz-done]'); await page.waitForURL('**/#/ozet');
   for (const s of ['ozet', 'satirlar', 'siparisler', 'siparisler/SP26-0420', 'uretim', 'emirler', 'lojistik', 'sevkiyat', 'stok', 'stok/hareket', 'dosyalar', 'kayit', 'yonetim', 'yonetim/ayarlar', 'yonetim/baglanti', 'yonetim/yedek', 'hesap']) {
     await page.goto(B + '/#/' + s); await page.waitForTimeout(400);
     const t = await page.textContent('#content');
