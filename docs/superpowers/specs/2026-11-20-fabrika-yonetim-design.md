@@ -208,3 +208,26 @@ Benim kararlarım (kullanıcı bu konularda öneri bekledi):
    hesaplanmaz ve sistem fiili süreleri toplayıp **"önerilen standart süre"** (son 30 günün medyanı) gösterir.
 7. **Kasa:** kasalar FKT'nin malıdır; FKT içinde, tedarikçilerde ve müşterilerde dolaşabilir. Bunun için
    `cari` (müşteri/tedarikçi; kod, ad, tür) tablosu eklenir. Depozito takibi ilk sürümde yok (alan bırakılır).
+
+## 16. Sunucu Raspberry Pi olacak (kullanıcı kararı, 20.11.2026) — taslak, onay bekliyor
+
+Bu karar 5., 7. ve 15/4. bölümleri değiştirir:
+
+- **Donanım (önerim):** Raspberry Pi 5 (8 GB), işletim sistemi ve veri **NVMe veya USB SSD** üzerinde (SD kart
+  sürekli yazmada bozulur), **RTC pili** (internetsiz ortamda saat kaymasın; tüm kayıt zamanları buna bağlı),
+  **UPS HAT** (elektrik kesintisinde güvenli kapanış), kablolu ağ + sabit IP, ikinci USB disk (yedek).
+- **Yazılım:** Raspberry Pi OS Lite (64-bit), Node.js 22 resmi `linux-arm64` sürümü (programla birlikte gelir,
+  internet gerekmez), uygulama **systemd servisi** (açılışta başlar, çökünce yeniden başlar). Veritabanı
+  `node:sqlite`, SSD üzerinde.
+- **Erişim:** cihazlarda program yok; tarayıcıdan `http://fkt.local` (mDNS) veya sabit IP; telefonlar QR ile.
+  Windows paketi (BASLAT.bat, node.exe, tek exe) ve "sunucuyu bul, yoksa sunucu ol" keşfi **kaldırılır**;
+  yerine Pi kurulum görüntüsü/betiği gelir. İstenirse Windows paketi yedek sunucu olarak kalabilir.
+- **Dosya girişi:** Pi kendi Samba paylaşımını açar (`\\fkt\gelen`): ERP genel görünüm, PDF ve stok dosyaları
+  buraya bırakılır ve izlenen klasör burasıdır. Yedekler 15 dakikada bir USB diske ve Windows ortak klasörüne.
+- **Sistem ekranı:** sıcaklık, disk, bellek, saat senkronu, UPS durumu, yedekler, bağlı cihazlar; internetsiz
+  güncelleme (imzalı paket yükle → önce yedek → yeniden başla → sorun olursa önceki sürüme dön); güvenli kapat.
+- **Yedek sunucu:** aynı kurulumlu ikinci Pi (veya bir PC) hazırda bekler; son yedek yüklenerek ~15 dakikada
+  devreye alınır.
+- **Etkilenen plan görevleri (Aşama 1):** Görev 3 (ortak klasör/keşif → Pi paylaşımı + USB/SMB yedek hedefleri)
+  ve Görev 10 (Windows paketi → Pi kurulum betiği + `linux-arm64` paketi) yeniden yazılır. Diğer görevler aynı.
+- Örnek şablon: `docs/prototip/fabrika-sistemi-pi-ornek.html`.

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FKT Fabrika Sistemi</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#1b2430;--muted:#5d6b7c;--line:#dde3ea;--brand:#1f4e78;--brand2:#2c6aa0;--side:#1f4e78;--sideink:#dfe9f3;
+--ok:#1e7b46;--okb:#e3f4ea;--run:#8a5a00;--runb:#fff2d6;--wait:#4b5563;--waitb:#eceff3;--bad:#b42318;--badb:#fde7e5;--info:#1f4e78;--infob:#e5eef7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161d;--panel:#1a212b;--ink:#e6ebf1;--muted:#9aa7b6;--line:#2c3644;--brand:#7fb0de;--brand2:#9cc3e8;--side:#0f2236;--sideink:#c9d8e8;
+--ok:#6fd39b;--okb:#16301f;--run:#f0c46a;--runb:#33290f;--wait:#b5bdc8;--waitb:#262e39;--bad:#ff8a80;--badb:#3a1a18;--info:#9cc3e8;--infob:#1b2a3b}}
+:root[data-theme="dark"]{--bg:#11161d;--panel:#1a212b;--ink:#e6ebf1;--muted:#9aa7b6;--line:#2c3644;--brand:#7fb0de;--brand2:#9cc3e8;--side:#0f2236;--sideink:#c9d8e8;
+--ok:#6fd39b;--okb:#16301f;--run:#f0c46a;--runb:#33290f;--wait:#b5bdc8;--waitb:#262e39;--bad:#ff8a80;--badb:#3a1a18;--info:#9cc3e8;--infob:#1b2a3b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
+a{color:var(--brand2)}
+button,input,select,textarea{font:inherit;color:inherit}
+.layout{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--side);color:var(--sideink);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.logo{padding:18px 16px 10px;color:#fff;font-weight:700;font-size:16px}
+.logo small{display:block;font-weight:400;color:#a9c1d9;font-size:12px}
+.side nav a{display:flex;gap:10px;align-items:center;padding:9px 16px;color:var(--sideink);text-decoration:none;border-left:3px solid transparent}
+.side nav a:hover{background:rgba(255,255,255,.07)}
+.side nav a.on{background:rgba(255,255,255,.13);border-left-color:#ffd166;color:#fff;font-weight:600}
+.grp{padding:14px 16px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9fb8d1}
+.me{margin-top:auto;padding:12px 16px;border-top:1px solid rgba(255,255,255,.12);font-size:12px}
+.main{min-width:0}
+.top{display:flex;gap:12px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{flex:1;margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu{display:none}
+.content{padding:18px 20px 60px;max-width:1500px}
+.btn{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.big{padding:14px 18px;font-size:16px;border-radius:10px}
+.btn.sm{padding:4px 8px;font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer}
+.kpi .n{font-size:28px;font-weight:700;line-height:1.1}
+.kpi .l{color:var(--muted);font-size:12px;margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);white-space:nowrap;background:color-mix(in srgb,var(--panel) 88%,var(--line))}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.c,th.c{text-align:center}
+tr.click{cursor:pointer}
+tr.click:hover td{background:color-mix(in srgb,var(--panel) 92%,var(--brand2))}
+.mono{font-family:Consolas,"Courier New",monospace}
+.muted{color:var(--muted)}.small{font-size:12px}
+.pill{display:inline-flex;gap:4px;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ok{background:var(--okb);color:var(--ok)}.run{background:var(--runb);color:var(--run)}.wait{background:var(--waitb);color:var(--wait)}.bad{background:var(--badb);color:var(--bad)}.info{background:var(--infob);color:var(--info)}
+.cell{display:inline-flex;flex-direction:column;align-items:center;min-width:86px;padding:4px 6px;border-radius:8px;font-size:12px;font-weight:700}
+.cell small{font-weight:400;font-size:11px}
+.bar{height:8px;background:var(--waitb);border-radius:4px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.flow{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.st{flex:1 0 140px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel);cursor:pointer;position:relative}
+.st:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:40%;color:var(--muted)}
+.st h3{margin:0 0 6px;font-size:14px}
+.st .q{font-size:22px;font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;color:var(--ink);font-weight:400}
+.op-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.op-tile{border:2px solid var(--line);border-radius:12px;padding:16px;background:var(--panel);cursor:pointer;text-align:left}
+.op-tile.on{border-color:var(--brand2);background:var(--infob)}
+.op-tile b{display:block;font-size:16px}
+.job{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.job .grow{flex:1;min-width:200px}
+.big-in{font-size:22px !important;padding:12px !important;width:140px}
+.feed div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow:auto}
+.tabs a{padding:8px 12px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs a.on{color:var(--brand2);border-bottom-color:var(--brand2)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--panel);border-radius:12px;max-width:900px;width:100%;max-height:90vh;overflow:auto}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700}
+.modal .body{padding:16px 18px}
+#toast{position:fixed;right:16px;bottom:16px;background:#1e7b46;color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:60}
+.banner{background:var(--runb);color:var(--run);border:1px solid color-mix(in srgb,var(--run) 40%,transparent);padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lbl{border:2px solid var(--ink);border-radius:6px;padding:12px;max-width:520px;background:#fff;color:#000}
+.lbl .code{font-size:22px;font-weight:800}
+@media (max-width:860px){
+ .layout{grid-template-columns:1fr}
+ .side{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+ .side.open{transform:none}
+ .menu{display:inline-flex}
+ .content{padding:12px 12px 70px}
+ .hide-m{display:none}
+}
+@media (min-width:861px){.btn.menu{display:none}}
+td .mono,td.mono{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="layout">
+ <aside class="side" id="side">
+  <div class="logo">FKT Fabrika Yönetimi<small>Kiel Seating Solutions · sunucu: Raspberry Pi</small></div>
+  <nav id="nav"></nav>
+  <div class="me"><b>Emre Güzel</b><br>Yönetici · <span id="clock"></span></div>
+ </aside>
+ <div class="main">
+  <div class="top"><button class="btn menu" onclick="side.classList.toggle('open')" aria-label="Menü">☰</button><h1 id="title"></h1>
+   <span class="pill ok hide-m">● fkt.local · 14 cihaz</span></div>
+  <div class="content"><div class="banner">Örnek şablon: veriler uydurmadır, hiçbir şey kaydedilmez. Atölye ekranından sicil okutup üretim girin; iş emri, kalıp baskı sayısı, personel verimliliği ve stok anında değişir.</div><div id="content"></div></div>
+ </div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+// ------------------------------------------------------------------ ORNEK VERI
+const STATIONS = [
+  {id:'kesim', ad:'Kesim', tezgah:['Testere-1','Testere-2','Lazer-1']},
+  {id:'bukum', ad:'Büküm', tezgah:['CNC Büküm-1','Abkant-2']},
+  {id:'kaynak',ad:'Kaynak',tezgah:['Robot Kaynak-3','Manuel Kaynak-1']},
+  {id:'boya',  ad:'Boya',  tezgah:['Toz Boya Hattı']},
+  {id:'dosem', ad:'Döşeme',tezgah:['Döşeme Masası 1','Döşeme Masası 2']},
+  {id:'montaj',ad:'Montaj',tezgah:['Montaj Hattı A']},
+  {id:'kalite',ad:'Kalite',tezgah:['Kalite Kontrol']},
+  {id:'paket', ad:'Paket / Depo',tezgah:['Depo']},
+];
+const SN = Object.fromEntries(STATIONS.map(s=>[s.id,s.ad]));
+const PRODUCTS = {
+  'K12-4410-001':{ad:'Oturak iskeleti boru sol', rota:['kesim','bukum','kaynak','boya','paket'], resim:'Z-4410-01/C', hammadde:[['HM-BORU-22',1.2,'m']], dk:[2,3,4,1,0.5]},
+  'K12-4410-002':{ad:'Oturak iskeleti boru sağ', rota:['kesim','bukum','kaynak','boya','paket'], resim:'Z-4410-02/C', hammadde:[['HM-BORU-22',1.2,'m']], dk:[2,3,4,1,0.5]},
+  'K12-5120-010':{ad:'Sırt dayama sacı', rota:['kesim','bukum','boya','paket'], resim:'Z-5120-10/B', hammadde:[['HM-SAC-15',0.4,'kg']], dk:[1,2,1,0.5]},
+  'K12-8800-020':{ad:'Kemer ankraj braketi M10', rota:['kesim','bukum','kaynak','boya','kalite','paket'], resim:'Z-8800-20/F', hammadde:[['HM-SAC-30',0.3,'kg']], dk:[1,1,2,1,0.5,0.3]},
+  'K12-9050-300':{ad:'Koltuk ray profili 1200', rota:['kesim','boya','paket'], resim:'Z-9050-300/C', hammadde:[['HM-PROFIL-R',1.2,'m']], dk:[1,1,0.5]},
+  'KLT-2000-01':{ad:'Yolcu koltuğu komple (şehir içi)', rota:['dosem','montaj','kalite','paket'], resim:'KLT-2000/A', hammadde:[['K12-4410-001',1,'ad'],['K12-4410-002',1,'ad'],['K12-5120-010',1,'ad'],['HM-KUMAS-M',1.1,'m²'],['HM-SUNGER-40',1,'ad']], dk:[12,18,3,2]},
+};
+const RAW = {
+  'HM-BORU-22':{ad:'Çelik boru Ø22 x 1,5', birim:'m', stok:860, min:500},
+  'HM-SAC-15':{ad:'Galvaniz sac 1,5 mm', birim:'kg', stok:180, min:300},
+  'HM-SAC-30':{ad:'Sac 3 mm', birim:'kg', stok:520, min:200},
+  'HM-PROFIL-R':{ad:'Ray profili ham', birim:'m', stok:240, min:150},
+  'HM-KUMAS-M':{ad:'Koltuk kumaşı mavi', birim:'m²', stok:35, min:60},
+  'HM-SUNGER-40':{ad:'Oturak süngeri 40 dns', birim:'ad', stok:120, min:50},
+};
+const FG = {'K12-4410-001':240,'K12-4410-002':940,'K12-5120-010':40,'K12-8800-020':225,'K12-9050-300':900,'KLT-2000-01':12};
+const ORDERS = [
+  {evrak:'SP26-0410',musteri:'FKT Montaj (iç)',kod:'K12-4410-001',miktar:400,teslim:'2026-11-05',sevk:350},
+  {evrak:'SP26-0412',musteri:'FKT Montaj (iç)',kod:'K12-4410-001',miktar:500,teslim:'2026-11-20',sevk:0},
+  {evrak:'SP26-0413',musteri:'FKT Montaj (iç)',kod:'K12-5120-010',miktar:600,teslim:'2026-11-25',sevk:0},
+  {evrak:'SP26-0414',musteri:'FKT Montaj (iç)',kod:'K12-8800-020',miktar:1200,teslim:'2026-11-18',sevk:0},
+  {evrak:'SP26-0415',musteri:'FKT Montaj (iç)',kod:'K12-9050-300',miktar:150,teslim:'2026-12-01',sevk:0},
+  {evrak:'MS-2026-118',musteri:'Otokar (örnek)',kod:'KLT-2000-01',miktar:40,teslim:'2026-12-10',sevk:0},
+  {evrak:'MS-2026-121',musteri:'Temsa (örnek)',kod:'KLT-2000-01',miktar:24,teslim:'2026-12-18',sevk:0},
+];
+// is emirleri: her operasyon icin saglam / fire / durum
+function wo(no,kod,qty,termin,siparis,ops){const r=PRODUCTS[kod].rota;return {no,kod,qty,termin,siparis,ops:r.map((st,i)=>({st,saglam:0,fire:0,fireNeden:'',durum:'BEKLIYOR',operator:'',tezgah:'',bas:'',bit:'',...(ops[i]||{})}))};}
+const WOS = [
+  wo('UE-0001','K12-4410-001',500,'2026-11-20','SP26-0412',[{saglam:500,durum:'BITTI',operator:'A. Kaya',tezgah:'Testere-2',bas:'17.11 08:10',bit:'17.11 13:40'},{saglam:498,fire:2,fireNeden:'Ölçü dışı',durum:'BITTI',operator:'M. Demir',tezgah:'CNC Büküm-1',bas:'18.11 07:55',bit:'18.11 15:20'},{saglam:320,durum:'DEVAM',operator:'S. Yıldız',tezgah:'Robot Kaynak-3',bas:'19.11 08:00'}]),
+  wo('UE-0002','K12-5120-010',600,'2026-11-25','SP26-0413',[{saglam:600,durum:'BITTI',operator:'A. Kaya',tezgah:'Lazer-1',bas:'18.11 08:00',bit:'18.11 12:10'},{saglam:600,durum:'BITTI',operator:'H. Çelik',tezgah:'Abkant-2',bas:'19.11 08:05',bit:'19.11 16:30'},{saglam:150,durum:'DEVAM',operator:'Boya ekibi',tezgah:'Toz Boya Hattı',bas:'20.11 07:45'}]),
+  wo('UE-0003','K12-8800-020',1200,'2026-11-18','SP26-0414',[{saglam:1200,durum:'BITTI',operator:'A. Kaya',tezgah:'Lazer-1',bas:'12.11',bit:'13.11'},{saglam:1140,fire:60,fireNeden:'Çatlak (malzeme)',durum:'BITTI',operator:'M. Demir',tezgah:'Abkant-2',bas:'14.11',bit:'15.11'},{saglam:1140,durum:'BITTI',operator:'S. Yıldız',tezgah:'Robot Kaynak-3',bas:'16.11',bit:'17.11'},{saglam:1140,durum:'BITTI',operator:'Boya ekibi',tezgah:'Toz Boya Hattı',bas:'18.11',bit:'18.11'},{saglam:1130,fire:10,fireNeden:'Boya akması',durum:'BITTI',operator:'K. Arslan',tezgah:'Kalite Kontrol',bas:'19.11',bit:'19.11'},{saglam:900,durum:'DEVAM',operator:'Depo',tezgah:'Depo',bas:'20.11 08:00'}]),
+  wo('UE-0004','K12-9050-300',150,'2026-12-01','SP26-0415',[{saglam:80,durum:'DEVAM',operator:'A. Kaya',tezgah:'Testere-1',bas:'20.11 09:15'}]),
+  wo('UE-0005','KLT-2000-01',40,'2026-12-10','MS-2026-118',[{saglam:16,durum:'DEVAM',operator:'Z. Aydın',tezgah:'Döşeme Masası 1',bas:'19.11 08:00'}]),
+  wo('UE-0006','K12-4410-002',300,'2026-12-10','SP26-0416',[]),
+];
+const FEED = [
+  ['20.11 09:42','S. Yıldız','Kaynak','UE-0001: +40 sağlam'],
+  ['20.11 09:15','A. Kaya','Kesim','UE-0004 başladı (Testere-1)'],
+  ['20.11 08:30','K. Arslan','Kalite','UE-0003: 10 fire — Boya akması'],
+  ['20.11 08:00','Depo','Paket / Depo','UE-0003: 900 adet depoya alındı'],
+  ['19.11 16:30','H. Çelik','Büküm','UE-0002 büküm bitti'],
+];
+const SHIPS = [{no:'SV-2026-0001',tarih:'19.11.2026',kod:'K12-4410-002',qty:300,irs:'IRS-2026-11873',koli:'3 × 100',alici:'FKT Montaj',dag:'SP26-0410: 60 · SP26-0416: 240'}];
+const USERS = [['Emre Güzel','Yönetici','Planlama'],['Ayşe Yılmaz','Kullanıcı','Planlama'],['A. Kaya','Operatör','Kesim'],['M. Demir','Operatör','Büküm'],['S. Yıldız','Operatör','Kaynak'],['K. Arslan','Kalite','Kalite'],['Depo Tablet','Operatör','Paket / Depo'],['Fabrika Müdürü','İzleyici','—']];
+const TODAY = '2026-11-20';
+const MACHINES = [
+  {kod:'TST-01',ad:'Şerit testere 1',grup:'Testere',st:'kesim',durum:'CALISIYOR',sayac:false,oee:.74,durus:20,bakim:'2026-12-02'},
+  {kod:'TST-02',ad:'Şerit testere 2',grup:'Testere',st:'kesim',durum:'CALISIYOR',sayac:false,oee:.69,durus:35,bakim:'2026-11-28'},
+  {kod:'LZR-01',ad:'Fiber lazer 3 kW',grup:'Lazer',st:'kesim',durum:'BAKIMDA',sayac:true,oee:.58,durus:140,bakim:'2026-11-20'},
+  {kod:'CNC-01',ad:'CNC boru büküm',grup:'Boru büküm',st:'bukum',durum:'CALISIYOR',sayac:true,oee:.81,durus:10,bakim:'2026-12-15'},
+  {kod:'ABK-02',ad:'Abkant pres 160 t',grup:'Abkant',st:'bukum',durum:'CALISIYOR',sayac:true,oee:.66,durus:45,bakim:'2026-11-25'},
+  {kod:'PRS-01',ad:'Eksantrik pres 100 t',grup:'Pres',st:'bukum',durum:'ARIZALI',sayac:true,oee:.41,durus:210,bakim:'2026-11-19'},
+  {kod:'RBK-03',ad:'Robot kaynak hücresi 3',grup:'Robot kaynak',st:'kaynak',durum:'CALISIYOR',sayac:false,oee:.77,durus:25,bakim:'2026-12-10'},
+  {kod:'MKN-01',ad:'Manuel kaynak masası 1',grup:'Manuel kaynak',st:'kaynak',durum:'CALISIYOR',sayac:false,oee:.63,durus:30,bakim:'—'},
+  {kod:'BYA-01',ad:'Toz boya hattı',grup:'Boya',st:'boya',durum:'CALISIYOR',sayac:false,oee:.72,durus:40,bakim:'2026-12-01'},
+  {kod:'DSM-01',ad:'Döşeme masası 1',grup:'Döşeme',st:'dosem',durum:'CALISIYOR',sayac:false,oee:.70,durus:15,bakim:'—'},
+  {kod:'MNT-A',ad:'Montaj hattı A',grup:'Montaj',st:'montaj',durum:'CALISIYOR',sayac:false,oee:.68,durus:20,bakim:'—'},
+  {kod:'KK-01',ad:'Kalite kontrol masası',grup:'Kalite',st:'kalite',durum:'CALISIYOR',sayac:false,oee:null,durus:0,bakim:'—'},
+  {kod:'DEPO',ad:'Paket / depo',grup:'Depo',st:'paket',durum:'CALISIYOR',sayac:false,oee:null,durus:0,bakim:'—'},
+];
+STATIONS.forEach(s=>{ s.tezgah = MACHINES.filter(m=>m.st===s.id).map(m=>m.kod); });
+const MOLDS = [
+  {kod:'KLP-B4410-L',ad:'Boru büküm kalıbı sol',urun:'K12-4410-001',op:'bukum',goz:1,omur:200000,baski:168400,per:50000,sonBakim:150000,konum:'CNC-01',durum:'MAKINEDE',sahibi:'FKT'},
+  {kod:'KLP-B4410-R',ad:'Boru büküm kalıbı sağ',urun:'K12-4410-002',op:'bukum',goz:1,omur:200000,baski:121900,per:50000,sonBakim:100000,konum:'Kalıp deposu R2',durum:'DEPODA',sahibi:'FKT'},
+  {kod:'KLP-A5120',ad:'Sırt sacı abkant takımı',urun:'K12-5120-010',op:'bukum',goz:1,omur:300000,baski:96500,per:60000,sonBakim:60000,konum:'ABK-02',durum:'MAKINEDE',sahibi:'FKT'},
+  {kod:'KLP-P8800',ad:'Ankraj braketi progresif kalıp',urun:'K12-8800-020',op:'bukum',goz:2,omur:500000,baski:487300,per:40000,sonBakim:440000,konum:'Kalıp bakımhane',durum:'BAKIMDA',sahibi:'Müşteri: MAN (örnek)'},
+  {kod:'KLP-P9050',ad:'Ray profili kesme kalıbı',urun:'K12-9050-300',op:'kesim',goz:2,omur:250000,baski:61200,per:50000,sonBakim:50000,konum:'Kalıp deposu R1',durum:'DEPODA',sahibi:'FKT'},
+];
+const PERSONEL = [
+  {sicil:'P-1001',ad:'A. Kaya',st:'kesim',vardiya:'Gündüz',calisDk:420,stdDk:356,fire:0,yetki:['Testere','Lazer']},
+  {sicil:'P-1002',ad:'M. Demir',st:'bukum',vardiya:'Gündüz',calisDk:420,stdDk:401,fire:2,yetki:['Boru büküm','Abkant','Pres']},
+  {sicil:'P-1003',ad:'H. Çelik',st:'bukum',vardiya:'Gündüz',calisDk:390,stdDk:288,fire:0,yetki:['Abkant']},
+  {sicil:'P-1004',ad:'S. Yıldız',st:'kaynak',vardiya:'Gündüz',calisDk:420,stdDk:372,fire:0,yetki:['Robot kaynak','Manuel kaynak']},
+  {sicil:'P-1005',ad:'E. Koç',st:'kaynak',vardiya:'Gece',calisDk:0,stdDk:0,fire:0,yetki:['Manuel kaynak']},
+  {sicil:'P-1006',ad:'B. Şahin',st:'boya',vardiya:'Gündüz',calisDk:420,stdDk:310,fire:0,yetki:['Boya']},
+  {sicil:'P-1007',ad:'Z. Aydın',st:'dosem',vardiya:'Gündüz',calisDk:420,stdDk:384,fire:0,yetki:['Döşeme']},
+  {sicil:'P-1008',ad:'C. Öztürk',st:'montaj',vardiya:'Gündüz',calisDk:420,stdDk:395,fire:0,yetki:['Montaj','Döşeme']},
+  {sicil:'P-1009',ad:'K. Arslan',st:'kalite',vardiya:'Gündüz',calisDk:420,stdDk:0,fire:0,yetki:['Kalite']},
+  {sicil:'P-1010',ad:'D. Polat',st:'paket',vardiya:'Gündüz',calisDk:420,stdDk:330,fire:0,yetki:['Depo']},
+];
+const CARI = ['FKT Montaj (iç)','Otokar (örnek)','Temsa (örnek)','Çelikler Metal (tedarikçi)'];
+const KASA_TIP = [{kod:'KS-60',ad:'Plastik kasa 60×40',kap:50},{kod:'KS-120',ad:'Metal sepet 120×80',kap:200},{kod:'KS-KLT',ad:'Koltuk sehpası (4 koltuk)',kap:4}];
+const KASALAR = [];
+(function(){ const yer=['Kesim','Büküm','Kaynak','Boya','Depo','FKT Montaj (iç)','Otokar (örnek)','Otokar (örnek)','Temsa (örnek)','Çelikler Metal (tedarikçi)'];
+  for(let i=1;i<=40;i++){ const t=KASA_TIP[i%3]; const y=yer[i%yer.length]; const dis=CARI.includes(y);
+    KASALAR.push({barkod:'KS'+String(10000+i),tip:t.kod,durum:dis?'DOLU':(i%4===0?'BOS':'DOLU'),konum:y,dis,gun:dis?(i*3)%41:0,icerik:dis||i%4?['K12-4410-001','K12-5120-010','K12-8800-020','KLT-2000-01'][i%4]+' × '+(t.kap/2):''}); } })();
+const DURUS = [
+  {mak:'PRS-01',bas:'19.11 10:20',bit:'—',dk:210,neden:'Arıza — hidrolik kaçak',plan:false,kisi:'M. Demir'},
+  {mak:'LZR-01',bas:'20.11 06:00',bit:'20.11 08:20',dk:140,neden:'Planlı bakım — lens değişimi',plan:true,kisi:'Bakım'},
+  {mak:'ABK-02',bas:'20.11 09:05',bit:'20.11 09:50',dk:45,neden:'Kalıp değişimi (hazırlık)',plan:true,kisi:'H. Çelik'},
+  {mak:'TST-02',bas:'20.11 08:10',bit:'20.11 08:45',dk:35,neden:'Malzeme yok',plan:false,kisi:'A. Kaya'},
+  {mak:'BYA-01',bas:'19.11 14:00',bit:'19.11 14:40',dk:40,neden:'Renk değişimi',plan:true,kisi:'B. Şahin'},
+];
+const PI = {model:'Raspberry Pi 5 · 8 GB',disk:'NVMe SSD 256 GB (%14 dolu)',sicaklik:52,ram:'1,1 / 8 GB',calisma:'23 gün 4 saat',saat:'RTC + yerel NTP · senkron',ups:'UPS HAT · şebeke var · pil %100',ip:'192.168.1.20',ad:'fkt.local',cihaz:14,
+  yedekler:[['20.11 09:45','15 dk','4,8 MB','USB disk + ortak klasör'],['20.11 09:30','15 dk','4,8 MB','USB disk + ortak klasör'],['20.11 02:00','günlük','4,7 MB','USB disk + ortak klasör'],['19.11 02:00','günlük','4,6 MB','USB disk + ortak klasör']]};
+const kalipBul = (kod,st) => MOLDS.find(m=>m.urun===kod&&m.op===st&&m.durum==='MAKINEDE');
+const yuzde = x => '%'+Math.round(x*100);
+function kalipDurum(m){ const o=m.baski/m.omur; const b=m.per?m.per-(m.baski-m.sonBakim):null;
+  if (o>=.95) return ['ÖMÜR SONU','bad','⚠']; if (b!==null&&b<=0) return ['BAKIM GEREKLİ','bad','🔧']; if (o>=.8||(b!==null&&b<m.per*.1)) return ['YAKLAŞIYOR','run','⏱']; return ['NORMAL','ok','✓']; }
+
+// ------------------------------------------------------------------ HESAP
+const fmt = n => new Intl.NumberFormat('tr-TR').format(n);
+const d = iso => iso.split('-').reverse().join('.');
+const days = iso => Math.round((Date.parse(iso)-Date.parse(TODAY))/864e5);
+function gelen(w,i){ return i===0 ? w.qty : w.ops[i-1].saglam; }
+function bekleyen(w,i){ return Math.max(0, gelen(w,i) - w.ops[i].saglam - w.ops[i].fire); }
+function nerede(w){
+  const last = w.ops[w.ops.length-1];
+  if (last.saglam >= w.qty) return {txt:'Tamamlandı', st:null};
+  const run = w.ops.findIndex(o=>o.durum==='DEVAM');
+  if (run>=0) return {txt:`${SN[w.ops[run].st]} · ${fmt(bekleyen(w,run))} bekliyor`, st:w.ops[run].st};
+  const i = w.ops.findIndex((o,k)=>bekleyen(w,k)>0);
+  if (i>=0) return {txt:`${SN[w.ops[i].st]} kuyruğunda`, st:w.ops[i].st};
+  return {txt:'Malzeme bekliyor', st:w.ops[0].st};
+}
+function woDurum(w){
+  const last = w.ops[w.ops.length-1];
+  const fire = w.ops.reduce((s,o)=>s+o.fire,0);
+  const maxCik = w.qty - fire;
+  if (last.saglam >= maxCik && last.saglam>0) return last.saglam>=w.qty?['TAMAMLANDI','ok','✓']:['EKSİK TAMAMLANDI','bad','⚠'];
+  if (days(w.termin) < 0) return ['GECİKTİ','bad','⚠'];
+  if (days(w.termin) <= 7) return ['7 GÜN İÇİNDE','run','⏱'];
+  if (w.ops.every(o=>o.durum==='BEKLIYOR')) return ['PLANLANDI','wait','◷'];
+  return ['ÜRETİMDE','info','⚙'];
+}
+const pill = ([t,c,i]) => `<span class="pill ${c}">${i} ${t}</span>`;
+function opCell(w,st){
+  const i = w.ops.findIndex(o=>o.st===st);
+  if (i<0) return `<span class="cell wait">—<small>rotada yok</small></span>`;
+  const o=w.ops[i], g=gelen(w,i);
+  if (o.durum==='BITTI') return `<span class="cell ${o.fire?'bad':'ok'}">${o.fire?'⚠':'✓'} ${fmt(o.saglam)}/${fmt(g)}<small>${o.fire?o.fire+' fire':'bitti'}</small></span>`;
+  if (o.durum==='DEVAM') return `<span class="cell run">▶ ${fmt(o.saglam)}/${fmt(g)}<small>${o.fire?o.fire+' fire · ':''}devam</small></span>`;
+  return `<span class="cell wait">◷ ${g?fmt(g)+' geldi':'0'}<small>bekliyor</small></span>`;
+}
+function stationLoad(st){
+  let kuyruk=0, devam=0, isler=0, fire=0, bugun=0;
+  WOS.forEach(w=>w.ops.forEach((o,i)=>{ if(o.st!==st) return; const b=bekleyen(w,i); if(b>0){isler++; kuyruk+=b;} if(o.durum==='DEVAM') devam++; fire+=o.fire; }));
+  FEED.forEach(f=>{ if(f[2]===SN[st] && f[0].startsWith('20.11')){ const m=f[3].match(/\+(\d+)/); if(m) bugun+=+m[1]; } });
+  return {kuyruk,devam,isler,fire,bugun};
+}
+function wip(kod){ // ara stok: tamamlanmamis emirlerde son operasyon oncesi saglam
+  return WOS.filter(w=>w.kod===kod).reduce((s,w)=>s + (w.ops.length>1 ? w.ops[w.ops.length-2].saglam - w.ops[w.ops.length-1].saglam : 0),0);
+}
+
+// ------------------------------------------------------------------ EKRANLAR
+const NAV = [['Genel'],['ozet','Özet','▦'],['akis','Fabrika akışı','⇉'],
+  ['Satış & plan'],['siparis','Siparişler','🗎'],['plan','Üretim planı (MRP)','☷'],
+  ['Üretim'],['emirler','İş emirleri','⚙'],['atolye','Atölye ekranı (tablet)','✋'],
+  ['Makine & kalıp'],['makineler','Makineler & OEE','⚒'],['kaliplar','Kalıp envanteri & ömür','◫'],['bakim','Bakım & duruş','🔧'],
+  ['Personel'],['personel','Personel & verimlilik','☺'],
+  ['Kalite'],['kalite','Kalite & fire','⚑'],
+  ['Depo & lojistik'],['stok','Stok (hammadde / ara / mamul)','▤'],['kasa','Kasa takibi','▣'],['sevkiyat','Sevkiyat & etiket','⎙'],
+  ['Tanımlar'],['rotalar','Rotalar & reçeteler','⤳'],['tanimlar','Tüm tanımlar & Excel','☰'],
+  ['Sistem'],['rapor','Raporlar','◔'],['yonetim','Kullanıcılar & yetkiler','⚿'],['sistem','Sunucu (Raspberry Pi)','◉'],['mimari','Sistem mimarisi','⌘']];
+const S = {screen:'ozet', arg:null, station:'kaynak', tab:'kullanicilar'};
+const V = {};
+
+V.ozet = () => {
+  const acik = WOS.filter(w=>woDurum(w)[0]!=='TAMAMLANDI');
+  const gec = WOS.filter(w=>woDurum(w)[0]==='GECİKTİ').length;
+  const fire = WOS.reduce((s,w)=>s+w.ops.reduce((a,o)=>a+o.fire,0),0);
+  const kritik = Object.entries(RAW).filter(([,r])=>r.stok<r.min).length;
+  const gecSip = ORDERS.filter(o=>o.sevk<o.miktar && days(o.teslim)<0).length;
+  return `<div class="kpis">
+    <div class="kpi" onclick="go('emirler')"><div class="n">${acik.length}</div><div class="l">Açık iş emri</div></div>
+    <div class="kpi" onclick="go('emirler')"><div class="n">${gec}</div><div class="l">${pill(['GECİKEN EMİR','bad','⚠'])}</div></div>
+    <div class="kpi" onclick="go('siparis')"><div class="n">${gecSip}</div><div class="l">Geciken sipariş satırı</div></div>
+    <div class="kpi" onclick="go('akis')"><div class="n">${STATIONS.filter(s=>stationLoad(s.id).devam).length}/${STATIONS.length}</div><div class="l">Çalışan alan</div></div>
+    <div class="kpi" onclick="go('kalite')"><div class="n">${fmt(fire)}</div><div class="l">Toplam fire (açık emirler)</div></div>
+    <div class="kpi" onclick="go('stok')"><div class="n">${kritik}</div><div class="l">${pill(['KRİTİK HAMMADDE','run','!'])}</div></div>
+    <div class="kpi" onclick="go('kaliplar')"><div class="n">${MOLDS.filter(m=>kalipDurum(m)[1]==='bad').length}</div><div class="l">${pill(['KALIP BAKIM / ÖMÜR','bad','🔧'])}</div></div>
+    <div class="kpi" onclick="go('makineler')"><div class="n">${MACHINES.filter(m=>m.durum==='ARIZALI').length}</div><div class="l">${pill(['ARIZALI MAKİNE','bad','⚠'])}</div></div>
+    <div class="kpi" onclick="go('kasa')"><div class="n">${KASALAR.filter(k=>k.dis).length}</div><div class="l">Dışarıdaki kasa</div></div>
+    <div class="kpi" onclick="go('sistem')"><div class="n">●</div><div class="l">Sunucu çalışıyor · son yedek 09:45</div></div>
+  </div>
+  <div class="card"><h2>Fabrika akışı — alanlarda bekleyen iş</h2>${flowHtml()}</div>
+  <div class="grid2"><div class="card"><h2>Termini yakın / geciken emirler</h2>${woTable(WOS.filter(w=>['GECİKTİ','7 GÜN İÇİNDE'].includes(woDurum(w)[0])),true)}</div>
+  <div class="card"><h2>Sahadan son kayıtlar (canlı)</h2><div class="feed">${FEED.slice(0,8).map(f=>`<div><b>${f[0]}</b> · ${f[2]} · ${f[1]}<br><span class="muted">${f[3]}</span></div>`).join('')}</div></div></div>`;
+};
+function flowHtml(){
+  return `<div class="flow">${STATIONS.map(s=>{const l=stationLoad(s.id);return `<div class="st" onclick="S.station='${s.id}';go('atolye')"><h3>${s.ad}</h3><div class="q">${fmt(l.kuyruk)}</div><div class="small muted">adet bekliyor · ${l.isler} iş</div><div class="small">${l.devam?`<span class="pill run">▶ ${l.devam} çalışıyor</span>`:'<span class="pill wait">◷ boşta</span>'}</div>${l.fire?`<div class="small" style="margin-top:4px"><span class="pill bad">⚠ ${l.fire} fire</span></div>`:''}</div>`;}).join('')}</div>`;
+}
+V.akis = () => `<div class="card"><h2>Alanlar</h2>${flowHtml()}<p class="small muted">Bir alana tıklayınca o alanın atölye ekranı açılır.</p></div>
+  ${STATIONS.map(s=>{const rows=[];WOS.forEach(w=>w.ops.forEach((o,i)=>{if(o.st===s.id&&bekleyen(w,i)>0)rows.push([w,o,i]);}));
+   return rows.length?`<div class="card"><h2>${s.ad} kuyruğu</h2><div class="wrap"><table><tr><th>Emir</th><th>Malzeme</th><th class="num">Gelen</th><th class="num">Yapılan</th><th class="num">Bekleyen</th><th>Durum</th><th>Tezgâh / Operatör</th><th>Termin</th></tr>
+   ${rows.map(([w,o,i])=>`<tr class="click" onclick="kart('${w.no}')"><td class="mono">${w.no}</td><td><span class="mono">${w.kod}</span><br><span class="small muted">${PRODUCTS[w.kod].ad}</span></td><td class="num">${fmt(gelen(w,i))}</td><td class="num">${fmt(o.saglam)}</td><td class="num"><b>${fmt(bekleyen(w,i))}</b></td><td>${o.durum==='DEVAM'?pill(['DEVAM','run','▶']):pill(['BEKLİYOR','wait','◷'])}</td><td>${o.tezgah||'—'} ${o.operator?'· '+o.operator:''}</td><td>${d(w.termin)}</td></tr>`).join('')}</table></div></div>`:'';}).join('')}`;
+
+V.siparis = () => `<div class="card"><h2>Sipariş satırları</h2><p class="small muted">Tedarikçi sipariş takibindeki (genel görünüm + PDF) satırlar ve müşteri siparişleri tek listede. Her satırın stoktan karşılanan ve üretimdeki kısmı görünür.</p>
+ <div class="wrap"><table><tr><th>Evrak</th><th>Müşteri / Alıcı</th><th>Malzeme</th><th class="num">Miktar</th><th class="num">Sevk edilen</th><th>Teslim</th><th>Durum</th><th>Bağlı iş emri</th></tr>
+ ${ORDERS.map(o=>{const kalan=o.miktar-o.sevk;const w=WOS.find(x=>x.siparis===o.evrak);const st=kalan<=0?['KAPANDI','wait','■']:days(o.teslim)<0?['GECİKTİ','bad','⚠']:days(o.teslim)<=7?['7 GÜN İÇİNDE','run','⏱']:['BEKLİYOR','info','◷'];
+ return `<tr><td class="mono">${o.evrak}</td><td>${o.musteri}</td><td><span class="mono">${o.kod}</span><br><span class="small muted">${PRODUCTS[o.kod].ad}</span></td><td class="num">${fmt(o.miktar)}</td><td class="num">${fmt(o.sevk)}</td><td>${d(o.teslim)}</td><td>${pill(st)}</td><td>${w?`<a href="#" onclick="kart('${w.no}');return false">${w.no}</a> · ${nerede(w).txt}`:'<span class="muted">stoktan / emir yok</span>'}</td></tr>`;}).join('')}</table></div></div>`;
+
+V.plan = () => {
+  const rows = Object.entries(PRODUCTS).map(([kod,p])=>{
+    const ihtiyac = ORDERS.filter(o=>o.kod===kod).reduce((s,o)=>s+o.miktar-o.sevk,0);
+    const stok = FG[kod]||0; const emirde = WOS.filter(w=>w.kod===kod).reduce((s,w)=>s+w.qty-w.ops[w.ops.length-1].saglam,0);
+    const eksik = Math.max(0, ihtiyac - stok - emirde);
+    return {kod,p,ihtiyac,stok,emirde,eksik};
+  });
+  const hm = {};
+  rows.forEach(r=>r.p.hammadde.forEach(([k,m])=>{hm[k]=(hm[k]||0)+r.eksik*m;}));
+  return `<div class="card"><h2>Net ihtiyaç (sipariş − stok − emirde)</h2><div class="wrap"><table><tr><th>Malzeme</th><th class="num">Açık sipariş</th><th class="num">Mamul stok</th><th class="num">Emirde</th><th class="num">Eksik</th><th>Öneri</th></tr>
+  ${rows.map(r=>`<tr><td><span class="mono">${r.kod}</span><br><span class="small muted">${r.p.ad}</span></td><td class="num">${fmt(r.ihtiyac)}</td><td class="num">${fmt(r.stok)}</td><td class="num">${fmt(r.emirde)}</td><td class="num"><b>${fmt(r.eksik)}</b></td><td>${r.eksik?`<button class="btn sm pri" onclick="emirAc('${r.kod}',${r.eksik})">Emir aç (${fmt(r.eksik)})</button>`:pill(['KARŞILANIYOR','ok','✓'])}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h2>Eksikler için hammadde ihtiyacı (reçeteden)</h2><div class="wrap"><table><tr><th>Hammadde / yarı mamul</th><th class="num">Gerekli</th><th class="num">Stok</th><th>Durum</th></tr>
+  ${Object.entries(hm).filter(([,v])=>v>0).map(([k,v])=>{const s=RAW[k]?RAW[k].stok:(FG[k]||0);const b=RAW[k]?RAW[k].birim:'ad';return `<tr><td><span class="mono">${k}</span> <span class="small muted">${RAW[k]?RAW[k].ad:PRODUCTS[k].ad}</span></td><td class="num">${fmt(Math.ceil(v))} ${b}</td><td class="num">${fmt(s)} ${b}</td><td>${s>=v?pill(['YETERLİ','ok','✓']):pill(['SATIN ALMA / ÜRETİM GEREKLİ','bad','!'])}</td></tr>`;}).join('')}</table></div></div>`;
+};
+function emirAc(kod,qty){ const no='UE-'+String(WOS.length+1).padStart(4,'0'); WOS.push(wo(no,kod,qty,'2026-12-15','PLAN',[])); FEED.unshift([now(),'Emre Güzel','Planlama',`${no} açıldı: ${kod} × ${qty}`]); toast(`${no} açıldı, iş kartı hazır`); render(); }
+
+function woTable(list,short){
+  return `<div class="wrap"><table><tr><th>Emir</th><th>Malzeme</th><th class="num">Miktar</th><th>Termin</th>${short?'':STATIONS.map(s=>`<th class="c">${s.ad}</th>`).join('')}<th>Şu an</th><th>Durum</th></tr>
+  ${list.map(w=>`<tr class="click" onclick="kart('${w.no}')"><td class="mono">${w.no}</td><td><span class="mono">${w.kod}</span><br><span class="small muted">${PRODUCTS[w.kod].ad}</span></td><td class="num">${fmt(w.qty)}</td><td>${d(w.termin)}</td>${short?'':STATIONS.map(s=>`<td class="c">${opCell(w,s.id)}</td>`).join('')}<td class="small">${nerede(w).txt}</td><td>${pill(woDurum(w))}</td></tr>`).join('')}</table></div>`;
+}
+V.emirler = () => `<div class="card"><h2>İş emirleri — hangi iş hangi alanda?</h2><p class="small muted">Satıra tıklayınca iş kartı açılır. Her hücre: o operasyonda sağlam / gelen.</p>${woTable(WOS,false)}
+ <div class="legend">${pill(['Bitti','ok','✓'])}${pill(['Devam ediyor','run','▶'])}${pill(['Bekliyor / rotada yok','wait','◷'])}${pill(['Fire var','bad','⚠'])}</div></div>`;
+
+function kart(no){
+  const w = WOS.find(x=>x.no===no); const p = PRODUCTS[w.kod];
+  modal(`İş kartı — ${w.no}`, `<div class="row" style="justify-content:space-between;align-items:flex-start"><div>
+   <div><b class="mono" style="font-size:18px">${w.kod}</b> · ${p.ad}</div>
+   <div class="small">Miktar <b>${fmt(w.qty)}</b> · Termin <b>${d(w.termin)}</b> · Sipariş <b>${w.siparis}</b> · Resim/Rvz <b>${p.resim}</b></div>
+   <div style="margin-top:6px">${pill(woDurum(w))} <span class="small">${nerede(w).txt}</span></div></div>
+   <div style="text-align:center">${qr(w.no)}<div class="small mono">${w.no}</div><div class="small muted">Alanda okutulur</div></div></div>
+   <div class="wrap" style="margin-top:12px"><table><tr><th>#</th><th>Operasyon</th><th>Tezgâh</th><th>Operatör</th><th>Başlangıç</th><th>Bitiş</th><th class="num">Gelen</th><th class="num">Sağlam</th><th class="num">Fire</th><th>Fire nedeni</th><th class="num">Std. süre</th><th>Durum</th></tr>
+   ${w.ops.map((o,i)=>`<tr><td>${i+1}</td><td><b>${SN[o.st]}</b></td><td>${o.tezgah||'—'}</td><td>${o.operator||'—'}</td><td>${o.bas||''}</td><td>${o.bit||''}</td><td class="num">${fmt(gelen(w,i))}</td><td class="num">${fmt(o.saglam)}</td><td class="num">${o.fire||''}</td><td>${o.fireNeden||''}</td><td class="num">${p.dk[i]} dk/ad</td><td>${o.durum==='BITTI'?pill(['BİTTİ','ok','✓']):o.durum==='DEVAM'?pill(['DEVAM','run','▶']):pill(['BEKLİYOR','wait','◷'])}</td></tr>`).join('')}</table></div>
+   <p class="small muted">Malzeme çıkışı (reçete): ${p.hammadde.map(([k,m,b])=>`${k} ${fmt(m*w.qty)} ${b}`).join(' · ')}</p>
+   <div class="row"><button class="btn pri" onclick="window.print()">⎙ İş kartını yazdır (A4)</button></div>`);
+}
+function qr(text){ // gorsel amacli sahte QR deseni (gercek sistemde gercek QR/Code128 basilir)
+  let h=0; for(const c of text) h=(h*31+c.charCodeAt(0))>>>0; let s='';
+  for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const on=f?((x%6===0||y%6===0||(x%6>1&&x%6<5&&y%6>1&&y%6<5))&&!(x===7||y===7)):((h>>((x*7+y*3)%31))&1)^((x*y)%3===0);if(on)s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;}
+  return `<svg viewBox="-1 -1 23 23" width="96" height="96" style="background:#fff"><g fill="#000">${s}</g></svg>`;
+}
+
+V.atolye = () => {
+  const st = S.station;
+  const jobs=[]; WOS.forEach(w=>w.ops.forEach((o,i)=>{if(o.st===st&&bekleyen(w,i)>0)jobs.push([w,o,i]);}));
+  const sdef = STATIONS.find(s=>s.id===st);
+  return `<div class="card"><h2>1) Alanınızı seçin</h2><div class="op-grid">${STATIONS.map(s=>`<button class="op-tile ${s.id===st?'on':''}" onclick="S.station='${s.id}';render()"><b>${s.ad}</b><span class="small muted">${fmt(stationLoad(s.id).kuyruk)} adet bekliyor</span></button>`).join('')}</div></div>
+  <div class="card"><h2>2) ${sdef.ad} — işler (${jobs.length})</h2>
+   <div class="row" style="margin-bottom:12px"><label class="f">Sicil kartını okut<input id="sicil" placeholder="P-1004" onkeydown="if(event.key==='Enter'){const p=PERSONEL.find(x=>x.sicil===this.value.trim().toUpperCase());if(p){document.getElementById('opr').value=p.ad;toast(p.ad+' giriş yaptı')}else toast('Sicil bulunamadı')}"></label>
+   <label class="f">Operatör<select id="opr">${PERSONEL.filter(p=>p.st===st).concat(PERSONEL.filter(p=>p.st!==st)).map(p=>`<option>${p.ad}</option>`).join('')}</select></label>
+   <label class="f">Makine<select id="tzg">${sdef.tezgah.map(t=>{const m=MACHINES.find(x=>x.kod===t);return `<option ${m.durum!=='CALISIYOR'?'disabled':''}>${t}</option>`;}).join('')}</select></label>
+   <button class="btn big" onclick="durusBaslat()">⏸ Duruş bildir</button>
+   <label class="f">İş kartını okut<input placeholder="UE-0001 (barkod okuyucu)" onkeydown="if(event.key==='Enter'){const j=document.getElementById('j-'+this.value.trim().toUpperCase());j?j.scrollIntoView({behavior:'smooth'}):toast('Bu alanda böyle bir iş yok')}"></label></div>
+   ${jobs.length?jobs.map(([w,o,i])=>`<div class="job" id="j-${w.no}"><div class="grow"><b class="mono">${w.no}</b> · <span class="mono">${w.kod}</span> ${PRODUCTS[w.kod].ad}<br>
+     <span class="small">Gelen ${fmt(gelen(w,i))} · yapılan ${fmt(o.saglam)} · fire ${o.fire} · <b>bekleyen ${fmt(bekleyen(w,i))}</b> · termin ${d(w.termin)}</span>
+     ${(()=>{const k=kalipBul(w.kod,st);return k?`<br><span class="small">Kalıp <b class="mono">${k.kod}</b> · ${fmt(k.baski)} / ${fmt(k.omur)} baskı ${pill(kalipDurum(k))}</span>`:'';})()}
+     <div class="bar" style="margin-top:6px"><i style="width:${Math.round(o.saglam/Math.max(1,gelen(w,i))*100)}%"></i></div></div>
+     ${o.durum!=='DEVAM'?`<button class="btn big" onclick="basla('${w.no}',${i})">▶ Başla</button>`:''}
+     <label class="f">Sağlam<input class="big-in" type="number" min="0" id="s-${w.no}" value="${Math.min(50,bekleyen(w,i))}"></label>
+     <label class="f">Fire<input class="big-in" type="number" min="0" id="f-${w.no}" value="0" style="width:90px"></label>
+     <label class="f">Fire nedeni<select id="n-${w.no}"><option></option><option>Ölçü dışı</option><option>Çatlak (malzeme)</option><option>Kaynak hatası</option><option>Boya akması</option><option>Çizik / ezik</option><option>Diğer</option></select></label>
+     <button class="btn big pri" onclick="giris('${w.no}',${i})">✓ Kaydet</button></div>`).join(''):'<p class="muted">Bu alanda bekleyen iş yok.</p>'}
+  </div><p class="small muted">Bu ekran alandaki tablet/telefonda açık durur. Kâğıt yerine: iş kartı okutulur, sağlam ve fire girilir; bir sonraki alana iş otomatik düşer.</p>`;
+};
+function durusBaslat(){ const m=document.getElementById('tzg').value;
+  modal('Duruş bildir — '+m, `<div class="row"><label class="f">Neden<select id="dn"><option>Arıza</option><option>Malzeme yok</option><option>Kalıp değişimi (hazırlık)</option><option>Kalite bekleme</option><option>Operatör yok</option><option>Planlı bakım</option></select></label><label class="f">Süre (dk)<input id="dd" type="number" value="15" class="big-in"></label><button class="btn big pri" onclick="DURUS.unshift({mak:'${m}',bas:now(),bit:'—',dk:+document.getElementById('dd').value,neden:document.getElementById('dn').value,plan:document.getElementById('dn').value.startsWith('Planlı')||document.getElementById('dn').value.startsWith('Kalıp'),kisi:document.getElementById('opr')?document.getElementById('opr').value:''});FEED.unshift([now(),'${m}','Duruş',document.getElementById('dn').value]);document.querySelector('.modal-bg').remove();toast('Duruş kaydedildi');render()">Kaydet</button></div><p class="small muted">Arıza ise bakım ekibine bildirim düşer. "Malzeme yok", "Arıza" gibi nedenler kişinin verimliliğinden düşülmez.</p>`); }
+function now(){ const t=new Date(); return '20.11 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); }
+function basla(no,i){ const w=WOS.find(x=>x.no===no), o=w.ops[i]; o.durum='DEVAM'; o.bas=now(); o.operator=document.getElementById('opr').value; o.tezgah=document.getElementById('tzg').value; FEED.unshift([now(),o.operator,SN[o.st],`${no} başladı (${o.tezgah})`]); toast(`${no} başladı`); render(); }
+function giris(no,i){
+  const w=WOS.find(x=>x.no===no), o=w.ops[i];
+  const s=+document.getElementById('s-'+no).value||0, f=+document.getElementById('f-'+no).value||0, nd=document.getElementById('n-'+no).value;
+  if (s+f<=0) return toast('Miktar girin');
+  if (s+f>bekleyen(w,i)) return toast(`En fazla ${bekleyen(w,i)} girilebilir`);
+  if (f>0 && !nd) return toast('Fire nedeni seçin');
+  o.saglam+=s; o.fire+=f; if(f) o.fireNeden=nd; o.operator=document.getElementById('opr').value; o.tezgah=document.getElementById('tzg').value;
+  const k=kalipBul(w.kod,o.st); if(k){ const b=Math.ceil((s+f)/k.goz); k.baski+=b; if(kalipDurum(k)[1]!=='ok') FEED.unshift([now(),'Sistem','Kalıp',`${k.kod}: ${kalipDurum(k)[0]} (${fmt(k.baski)} baskı)`]); }
+  const per=PERSONEL.find(x=>x.ad===o.operator); if(per){ per.stdDk+=Math.round(s*PRODUCTS[w.kod].dk[i]); per.fire+=f; }
+  if(!o.bas) o.bas=now(); o.durum = bekleyen(w,i)===0 ? 'BITTI' : 'DEVAM'; if(o.durum==='BITTI') o.bit=now();
+  if (i===w.ops.length-1) FG[w.kod]=(FG[w.kod]||0)+s;
+  FEED.unshift([now(),o.operator,SN[o.st],`${no}: +${s} sağlam${f?`, ${f} fire — ${nd}`:''}`]);
+  toast(`${no}: ${s} sağlam${f?', '+f+' fire':''} kaydedildi${i<w.ops.length-1?' → '+SN[w.ops[i+1].st]+' kuyruğuna düştü':' → depoya girdi'}`);
+  render();
+}
+
+V.rotalar = () => `<div class="card"><h2>Ürün rotaları ve reçeteler</h2><p class="small muted">Her ürün hangi alanlardan, hangi sırayla, birim başına kaç dakikada geçer; hangi hammaddeyi ne kadar tüketir. İş emri açılınca iş kartı bu rotadan oluşur.</p>
+ <div class="wrap"><table><tr><th>Malzeme</th><th>Rota</th><th>Standart süre (dk/adet)</th><th>Reçete</th><th>Resim/Rvz</th></tr>
+ ${Object.entries(PRODUCTS).map(([k,p])=>`<tr><td><span class="mono">${k}</span><br><span class="small muted">${p.ad}</span></td><td>${p.rota.map((r,i)=>`<span class="pill info">${i+1} ${SN[r]}</span>`).join(' → ')}</td><td class="small">${p.rota.map((r,i)=>`${SN[r]} ${p.dk[i]}`).join(' · ')}</td><td class="small">${p.hammadde.map(([h,m,b])=>`${h} × ${m} ${b}`).join('<br>')}</td><td>${p.resim}</td></tr>`).join('')}</table></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" onclick="toast('Prototip: rota düzenleme formu açılacak')">+ Yeni ürün / rota</button></div></div>`;
+
+V.kalite = () => {
+  const rows=[]; WOS.forEach(w=>w.ops.forEach(o=>{if(o.fire)rows.push([w,o]);}));
+  const byNeden={}; rows.forEach(([,o])=>byNeden[o.fireNeden]=(byNeden[o.fireNeden]||0)+o.fire);
+  const byAlan={}; rows.forEach(([,o])=>byAlan[SN[o.st]]=(byAlan[SN[o.st]]||0)+o.fire);
+  const max=Math.max(1,...Object.values(byNeden));
+  return `<div class="grid2"><div class="card"><h2>Fire nedenleri</h2>${Object.entries(byNeden).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span>${k}</span><b>${fmt(v)}</b></div><div class="bar"><i style="width:${v/max*100}%;background:var(--bad)"></i></div></div>`).join('')}</div>
+  <div class="card"><h2>Alana göre fire</h2>${Object.entries(byAlan).map(([k,v])=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${k}</span><b>${fmt(v)} adet</b></div>`).join('')}</div></div>
+  <div class="card"><h2>Fire kayıtları</h2><div class="wrap"><table><tr><th>Emir</th><th>Malzeme</th><th>Alan</th><th>Operatör</th><th class="num">Fire</th><th>Neden</th><th>Etkisi</th></tr>
+  ${rows.map(([w,o])=>`<tr class="click" onclick="kart('${w.no}')"><td class="mono">${w.no}</td><td class="mono">${w.kod}</td><td>${SN[o.st]}</td><td>${o.operator}</td><td class="num">${o.fire}</td><td>${o.fireNeden}</td><td class="small">${w.qty-w.ops.reduce((s,x)=>s+x.fire,0)<w.qty?`Emir ${fmt(w.ops.reduce((s,x)=>s+x.fire,0))} eksik çıkacak → ek emir gerekebilir`:''}</td></tr>`).join('')}</table></div></div>`;
+};
+
+V.stok = () => {
+  const t = S.stokTab||'hm';
+  const tabs = `<div class="tabs">${[['hm','Hammadde'],['ara','Ara stok (yarı mamul)'],['mamul','Mamul']].map(([k,n])=>`<a class="${t===k?'on':''}" onclick="S.stokTab='${k}';render()">${n}</a>`).join('')}</div>`;
+  if (t==='hm') return tabs+`<div class="card"><div class="wrap"><table><tr><th>Kod</th><th>Ad</th><th class="num">Stok</th><th class="num">Minimum</th><th>Durum</th></tr>
+   ${Object.entries(RAW).map(([k,r])=>`<tr><td class="mono">${k}</td><td>${r.ad}</td><td class="num">${fmt(r.stok)} ${r.birim}</td><td class="num">${fmt(r.min)} ${r.birim}</td><td>${r.stok<r.min?pill(['KRİTİK — sipariş ver','bad','!']):pill(['YETERLİ','ok','✓'])}</td></tr>`).join('')}</table></div></div>`;
+  if (t==='ara') return tabs+`<div class="card"><p class="small muted">Operasyonlar arasında bekleyen parçalar (bir alanda bitmiş, sonraki alanda henüz işlenmemiş).</p><div class="wrap"><table><tr><th>Emir</th><th>Malzeme</th><th>Bulunduğu yer</th><th class="num">Adet</th></tr>
+   ${WOS.flatMap(w=>w.ops.map((o,i)=>i>0&&bekleyen(w,i)>0?`<tr><td class="mono">${w.no}</td><td class="mono">${w.kod}</td><td>${SN[w.ops[i-1].st]} → ${SN[o.st]} arası</td><td class="num">${fmt(bekleyen(w,i))}</td></tr>`:'')).join('')}</table></div></div>`;
+  return tabs+`<div class="card"><div class="wrap"><table><tr><th>Kod</th><th>Ad</th><th class="num">Depo</th><th class="num">Üretimde</th><th class="num">Açık sipariş</th></tr>
+   ${Object.entries(PRODUCTS).map(([k,p])=>`<tr><td class="mono">${k}</td><td>${p.ad}</td><td class="num">${fmt(FG[k]||0)}</td><td class="num">${fmt(WOS.filter(w=>w.kod===k).reduce((s,w)=>s+w.qty-w.ops[w.ops.length-1].saglam,0))}</td><td class="num">${fmt(ORDERS.filter(o=>o.kod===k).reduce((s,o)=>s+o.miktar-o.sevk,0))}</td></tr>`).join('')}</table></div></div>`;
+};
+
+V.sevkiyat = () => `<div class="grid2"><div class="card"><h2>Sevkiyatlar</h2><div class="wrap"><table><tr><th>Sevk No</th><th>Tarih</th><th>Malzeme</th><th class="num">Miktar</th><th>İrsaliye</th><th>Koli</th><th>Dağılım</th></tr>
+ ${SHIPS.map(s=>`<tr><td class="mono">${s.no}</td><td>${s.tarih}</td><td class="mono">${s.kod}</td><td class="num">${fmt(s.qty)}</td><td>${s.irs}</td><td>${s.koli}</td><td class="small">${s.dag}</td></tr>`).join('')}</table></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" onclick="toast('Prototip: sevkiyat formu (mevcut sistemdeki gibi)')">+ Sevkiyat girişi</button></div></div>
+ <div class="card"><h2>Koli etiketi (A4'e iki adet)</h2><div class="lbl"><div class="row" style="justify-content:space-between"><b>SEVKİYAT ETİKETİ</b><b style="border:2px solid #000;padding:2px 8px">KOLİ 1/3</b></div>
+ <div class="small">Sevk No SV-2026-0001 · 19.11.2026 · İrsaliye IRS-2026-11873</div><div class="code">K12-4410-002</div><div class="small">Oturak iskeleti boru sağ · Resim Z-4410-02 / C</div>
+ <svg viewBox="0 0 200 40" width="100%" height="50">${Array.from({length:60},(_,i)=>`<rect x="${i*3.3}" y="0" width="${(i*7)%3+1}" height="40" fill="#000"/>`).join('')}</svg>
+ <div class="small">Miktar: <b>100</b> / 300 · Dağılım: SP26-0410: 60 · SP26-0416: 240 · Hazırlayan: Emre Güzel</div></div></div></div>`;
+
+V.rapor = () => {
+  const loads = STATIONS.map(s=>{const l=stationLoad(s.id);const cap=480;const yuk=WOS.reduce((t,w)=>t+w.ops.reduce((a,o,i)=>a+(o.st===s.id?bekleyen(w,i)*PRODUCTS[w.kod].dk[i]:0),0),0);return {s,l,yuk,gun:yuk/cap};});
+  const max=Math.max(1,...loads.map(x=>x.gun));
+  return `<div class="card"><h2>Alan yükü — bekleyen iş kaç günlük? (standart süre × bekleyen adet, 8 saat/gün)</h2>
+   ${loads.map(x=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span><b>${x.s.ad}</b> <span class="small muted">${fmt(x.l.kuyruk)} adet</span></span><span>${x.gun.toFixed(1)} gün ${x.gun>3?pill(['DARBOĞAZ','bad','⚠']):''}</span></div><div class="bar"><i style="width:${x.gun/max*100}%;background:${x.gun>3?'var(--bad)':'var(--brand2)'}"></i></div></div>`).join('')}</div>
+   <div class="grid2"><div class="card"><h2>Zamanında teslim (son 30 gün)</h2><div class="kpi" style="cursor:default"><div class="n">%82</div><div class="l">41 emirden 34'ü termininde</div></div></div>
+   <div class="card"><h2>Fire oranı (son 30 gün)</h2><div class="kpi" style="cursor:default"><div class="n">%1,8</div><div class="l">Hedef %1,5 · en yüksek: Büküm</div></div></div></div>
+   <div class="row"><button class="btn" onclick="toast('Prototip: Excel çıktısı')">⤓ Excel'e aktar</button></div>`;
+};
+
+V.makineler = () => `<div class="kpis">
+  <div class="kpi"><div class="n">${MACHINES.filter(m=>m.durum==='CALISIYOR').length}/${MACHINES.length}</div><div class="l">Çalışan makine</div></div>
+  <div class="kpi"><div class="n">${MACHINES.filter(m=>m.durum==='ARIZALI').length}</div><div class="l">${pill(['ARIZALI','bad','⚠'])}</div></div>
+  <div class="kpi"><div class="n">${MACHINES.filter(m=>m.durum==='BAKIMDA').length}</div><div class="l">${pill(['BAKIMDA','run','🔧'])}</div></div>
+  <div class="kpi"><div class="n">${yuzde(MACHINES.filter(m=>m.oee).reduce((s,m)=>s+m.oee,0)/MACHINES.filter(m=>m.oee).length)}</div><div class="l">Ortalama OEE (bugün)</div></div></div>
+ <div class="card"><h2>Makine kartları</h2><div class="wrap"><table><tr><th>Kod</th><th>Ad</th><th>Grup</th><th>Alan</th><th>Durum</th><th>Sayaç</th><th>Takılı kalıp</th><th class="num">OEE</th><th class="num">Duruş (bugün)</th><th>Sonraki bakım</th></tr>
+ ${MACHINES.map(m=>{const k=MOLDS.find(x=>x.konum===m.kod);const st={CALISIYOR:['ÇALIŞIYOR','ok','●'],ARIZALI:['ARIZALI','bad','⚠'],BAKIMDA:['BAKIMDA','run','🔧']}[m.durum];
+ return `<tr><td class="mono">${m.kod}</td><td>${m.ad}</td><td>${m.grup}</td><td>${SN[m.st]}</td><td>${pill(st)}</td><td>${m.sayac?'Var':'—'}</td><td>${k?`<span class="mono">${k.kod}</span>`:'—'}</td><td class="num">${m.oee?yuzde(m.oee):'—'}</td><td class="num">${m.durus} dk</td><td>${m.bakim!=='—'?d(m.bakim)+(days(m.bakim)<=0?' '+pill(['GELDİ','bad','!']):''):'—'}</td></tr>`;}).join('')}</table></div>
+ <p class="small muted">OEE = kullanılabilirlik × performans × kalite. Planlı duruşlar (bakım, kalıp değişimi) kullanılabilirlikten ayrı raporlanır.</p></div>`;
+
+V.kaliplar = () => `<div class="kpis">
+  <div class="kpi"><div class="n">${MOLDS.length}</div><div class="l">Kalıp</div></div>
+  <div class="kpi"><div class="n">${MOLDS.filter(m=>kalipDurum(m)[1]==='bad').length}</div><div class="l">${pill(['BAKIM / ÖMÜR SONU','bad','⚠'])}</div></div>
+  <div class="kpi"><div class="n">${MOLDS.filter(m=>m.durum==='MAKINEDE').length}</div><div class="l">Makinede takılı</div></div></div>
+ <div class="card"><h2>Kalıp envanteri ve ömür</h2><p class="small muted">Baskı adedi atölye girişinden kendiliğinden artar: (sağlam + fire) ÷ göz sayısı. Sayaçlı makinede sayaç değeri de girilebilir. Atölyeden üretim girip buraya dönün.</p>
+ <div class="wrap"><table><tr><th>Kalıp</th><th>Ürün / göz</th><th>Konum</th><th>Durum</th><th>Ömür</th><th class="num">Baskı</th><th class="num">Bakıma kalan</th><th>Sahibi</th><th>Uyarı</th></tr>
+ ${MOLDS.map(m=>{const o=m.baski/m.omur;const b=m.per-(m.baski-m.sonBakim);
+ return `<tr class="click" onclick="kalipKart('${m.kod}')"><td><b class="mono">${m.kod}</b><br><span class="small muted">${m.ad}</span></td><td><span class="mono">${m.urun}</span><br><span class="small">${SN[m.op]} · ${m.goz} göz</span></td><td>${m.konum}</td><td>${pill({MAKINEDE:['MAKİNEDE','info','⚙'],DEPODA:['DEPODA','wait','▤'],BAKIMDA:['BAKIMDA','run','🔧']}[m.durum])}</td>
+ <td style="min-width:150px"><div class="bar"><i style="width:${Math.min(100,o*100)}%;background:${o>=.95?'var(--bad)':o>=.8?'var(--run)':'var(--ok)'}"></i></div><span class="small">${yuzde(o)} · ${fmt(m.omur)} baskı</span></td>
+ <td class="num">${fmt(m.baski)}</td><td class="num">${b<=0?'<b>0</b>':fmt(b)}</td><td class="small">${m.sahibi}</td><td>${pill(kalipDurum(m))}</td></tr>`;}).join('')}</table></div></div>`;
+function kalipKart(kod){ const m=MOLDS.find(x=>x.kod===kod);
+  modal('Kalıp kartı — '+m.kod, `<div class="grid2"><div><p><b>${m.ad}</b><br>Ürün <span class="mono">${m.urun}</span> · ${SN[m.op]} · ${m.goz} göz · Sahibi: ${m.sahibi}</p>
+  <p>Toplam baskı <b>${fmt(m.baski)}</b> / ömür ${fmt(m.omur)} (${yuzde(m.baski/m.omur)})<br>Son bakım ${fmt(m.sonBakim)} baskıda · periyot ${fmt(m.per)} · bakıma kalan <b>${fmt(Math.max(0,m.per-(m.baski-m.sonBakim)))}</b></p>
+  <p>${pill(kalipDurum(m))}</p></div><div><h3>Hareket geçmişi</h3><div class="feed small"><div>19.11 07:40 · Kalıp deposu R2 → ${m.konum} · M. Demir</div><div>12.11 16:10 · Bakımhane → Kalıp deposu R2 · Bakım</div><div>10.11 09:00 · ${m.konum} → Bakımhane (periyodik bakım, ${fmt(m.sonBakim)} baskı)</div></div></div></div>
+  <div class="row"><button class="btn" onclick="toast('Örnek: hareket formu (depo ↔ makine ↔ bakımhane)')">⇄ Kalıp hareketi</button><button class="btn" onclick="toast('Örnek: bakım kaydı formu')">🔧 Bakım kaydı</button><button class="btn" onclick="toast('Örnek: kalıp etiketi (barkod) basılır')">⎙ Kalıp etiketi</button></div>`); }
+
+V.bakim = () => `<div class="grid2"><div class="card"><h2>Duruşlar (son 24 saat)</h2><div class="wrap"><table><tr><th>Makine</th><th>Başlangıç</th><th>Bitiş</th><th class="num">Süre</th><th>Neden</th><th>Tür</th></tr>
+ ${DURUS.map(x=>`<tr><td class="mono">${x.mak}</td><td>${x.bas}</td><td>${x.bit}</td><td class="num">${x.dk} dk</td><td>${x.neden}</td><td>${x.plan?pill(['PLANLI','wait','◷']):pill(['PLANSIZ','bad','!'])}</td></tr>`).join('')}</table></div></div>
+ <div class="card"><h2>Duruş nedenleri (plansız)</h2>${(()=>{const g={};DURUS.filter(x=>!x.plan).forEach(x=>{const k=x.neden.split(' —')[0];g[k]=(g[k]||0)+x.dk;});const mx=Math.max(1,...Object.values(g));return Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span>${k}</span><b>${v} dk</b></div><div class="bar"><i style="width:${v/mx*100}%;background:var(--bad)"></i></div></div>`).join('');})()}</div></div>
+ <div class="card"><h2>Bakım planı</h2><div class="wrap"><table><tr><th>Makine / kalıp</th><th>Bakım</th><th>Plan</th><th>Durum</th></tr>
+ ${MACHINES.filter(m=>m.bakim!=='—').map(m=>`<tr><td class="mono">${m.kod}</td><td>Periyodik bakım</td><td>${d(m.bakim)}</td><td>${days(m.bakim)<=0?pill(['GELDİ','bad','!']):days(m.bakim)<=7?pill(['YAKLAŞIYOR','run','⏱']):pill(['PLANLI','wait','◷'])}</td></tr>`).join('')}
+ ${MOLDS.filter(m=>kalipDurum(m)[1]!=='ok').map(m=>`<tr><td class="mono">${m.kod}</td><td>Kalıp bakımı (${fmt(m.per)} baskı)</td><td>baskıya göre</td><td>${pill(kalipDurum(m))}</td></tr>`).join('')}</table></div></div>`;
+
+V.personel = () => { const ef=p=>p.calisDk?p.stdDk/p.calisDk:null;
+ return `<div class="kpis"><div class="kpi"><div class="n">${PERSONEL.filter(p=>p.calisDk).length}</div><div class="l">Bugün çalışan</div></div>
+  <div class="kpi"><div class="n">${yuzde(PERSONEL.filter(p=>p.stdDk).reduce((s,p)=>s+p.stdDk,0)/PERSONEL.filter(p=>p.stdDk).reduce((s,p)=>s+p.calisDk,0))}</div><div class="l">Ortalama verimlilik</div></div>
+  <div class="kpi"><div class="n">${PERSONEL.filter(p=>!p.calisDk).length}</div><div class="l">İzinli / vardiya dışı</div></div></div>
+ <div class="card"><h2>Personel verimliliği (bugün)</h2><p class="small muted">Verimlilik = Σ(sağlam adet × standart süre) ÷ çalışılan süre. "Malzeme yok", "arıza" gibi duruşlar kişiye yazılmaz; standart süresi tanımlı olmayan işler (ör. kalite kontrol) hesaba girmez.</p>
+ <div class="wrap"><table><tr><th>Sicil</th><th>Ad</th><th>Alan</th><th>Vardiya</th><th class="num">Çalışılan</th><th class="num">Standart iş</th><th>Verimlilik</th><th class="num">Fire</th><th>Yetkin olduğu makineler</th></tr>
+ ${PERSONEL.map(p=>{const e=ef(p);return `<tr><td class="mono">${p.sicil}</td><td>${p.ad}</td><td>${SN[p.st]}</td><td>${p.vardiya}</td><td class="num">${p.calisDk?Math.floor(p.calisDk/60)+' sa '+p.calisDk%60+' dk':'—'}</td><td class="num">${p.stdDk?p.stdDk+' dk':'—'}</td>
+ <td style="min-width:140px">${e&&p.stdDk?`<div class="bar"><i style="width:${Math.min(100,e*100)}%;background:${e<.75?'var(--run)':'var(--ok)'}"></i></div><span class="small">${yuzde(e)}</span>`:'<span class="small muted">hesaplanmaz</span>'}</td><td class="num">${p.fire||''}</td><td class="small">${p.yetki.join(', ')}</td></tr>`;}).join('')}</table></div></div>
+ <div class="grid2"><div class="card"><h2>Devam / vardiya</h2><p class="small">Gündüz 08:00–16:30 (30 dk mola) · Gece 16:30–01:00. Giriş-çıkış PDKS Excel dökümünden veya elle.</p><button class="btn" onclick="toast('Örnek: PDKS Excel yükleme')">⤒ PDKS dökümü yükle</button></div>
+ <div class="card"><h2>Sicil kartları</h2><p class="small">Her personele barkodlu sicil kartı basılır; tablette okutularak işe başlanır.</p><button class="btn" onclick="toast('Örnek: A4\\'e 10 sicil kartı basılır')">⎙ Sicil kartlarını bas</button></div></div>`; };
+
+V.kasa = () => { const dis=KASALAR.filter(k=>k.dis); const g={}; dis.forEach(k=>{g[k.konum]=g[k.konum]||{adet:0,max:0};g[k.konum].adet++;g[k.konum].max=Math.max(g[k.konum].max,k.gun);});
+ return `<div class="kpis"><div class="kpi"><div class="n">${KASALAR.length}</div><div class="l">Toplam kasa</div></div><div class="kpi"><div class="n">${dis.length}</div><div class="l">Dışarıda (müşteri / tedarikçi)</div></div>
+  <div class="kpi"><div class="n">${dis.filter(k=>k.gun>30).length}</div><div class="l">${pill(['30 GÜNÜ AŞAN','bad','⚠'])}</div></div><div class="kpi"><div class="n">${KASALAR.filter(k=>k.durum==='BOS').length}</div><div class="l">Boş, kullanıma hazır</div></div></div>
+ <div class="grid2"><div class="card"><h2>Dışarıdaki kasa bakiyesi</h2><div class="wrap"><table><tr><th>Cari</th><th class="num">Kasa</th><th class="num">En uzun bekleyen</th></tr>${Object.entries(g).map(([k,v])=>`<tr><td>${k}</td><td class="num">${v.adet}</td><td class="num">${v.max} gün ${v.max>30?pill(['GERİ İSTE','bad','!']):''}</td></tr>`).join('')}</table></div></div>
+ <div class="card"><h2>Kasa hareketi (okut)</h2><div class="row"><label class="f">Kasa barkodu<input id="kb" placeholder="KS10003"></label><label class="f">Hareket<select id="kh"><option>Doldur (iş emri)</option><option>Boşalt</option><option>Sevkiyata bağla</option><option>İade alındı</option><option>Alana taşı</option></select></label><button class="btn pri" onclick="const k=KASALAR.find(x=>x.barkod===document.getElementById('kb').value.trim().toUpperCase());if(!k)return toast('Kasa bulunamadı');const h=document.getElementById('kh').value;if(h==='İade alındı'){k.konum='Depo';k.dis=false;k.gun=0;k.durum='BOS';k.icerik='';}else if(h==='Boşalt'){k.durum='BOS';k.icerik='';}toast(k.barkod+': '+h);render()">Kaydet</button></div>
+ <p class="small muted">Kasa etiketindeki barkod, depo ve sevkiyatta okutulur. Sevkiyata bağlanan kasa cariye çıkmış sayılır, iadede geri döner.</p></div></div>
+ <div class="card"><h2>Tüm kasalar</h2><div class="wrap"><table><tr><th>Barkod</th><th>Tip</th><th>Durum</th><th>Konum</th><th>İçerik</th><th class="num">Dışarıda</th></tr>${KASALAR.map(k=>`<tr><td class="mono">${k.barkod}</td><td>${KASA_TIP.find(t=>t.kod===k.tip).ad}</td><td>${k.durum==='BOS'?pill(['BOŞ','wait','○']):pill(['DOLU','info','●'])}</td><td>${k.konum} ${k.dis?pill(['DIŞARIDA','run','↗']):''}</td><td class="small">${k.icerik}</td><td class="num">${k.dis?k.gun+' gün':''}</td></tr>`).join('')}</table></div></div>`; };
+
+V.tanimlar = () => `<div class="card"><h2>Tanımlar ve Excel ile toplu yükleme</h2><p class="small muted">Her liste ekrandan düzenlenir veya şablon indirilip Excel'de doldurularak yüklenir. Yüklemeden önce önizleme: kaç kayıt eklenecek / güncellenecek / hatalı. Aynı dosya iki kez yüklenince çoğalmaz.</p>
+ <div class="wrap"><table><tr><th>Tanım</th><th class="num">Kayıt</th><th>İçerik</th><th></th></tr>
+ ${[['Alanlar',STATIONS.length,'Kesim, Büküm, Kaynak…'],['Makine grupları & makineler',MACHINES.length,'grup, alan, sayaç, durum'],['Ürünler',Object.keys(PRODUCTS).length+Object.keys(RAW).length,'hammadde / yarı mamul / mamul, resim no, rvz'],['Reçeteler',8,'çok seviyeli, fire payı'],['Rotalar',Object.values(PRODUCTS).reduce((s,p)=>s+p.rota.length,0),'sıra, operasyon, makine grubu, hazırlık + birim süre, kalıp'],['Kalıplar',MOLDS.length,'ömür, bakım periyodu, başlangıç baskı, göz sayısı, sahibi'],['Kasa tipleri & kasalar',KASA_TIP.length+'+'+KASALAR.length,'barkod, tip, kapasite'],['Cariler',CARI.length,'müşteri / tedarikçi'],['Personel & yetkinlik',PERSONEL.length,'sicil, alan, vardiya, makine grubu yetkinliği'],['Nedenler',14,'fire / duruş / kalite red; planlı mı, kişiye yazılır mı'],['Vardiyalar',2,'saatler, mola']]
+   .map(([a,n,i])=>`<tr><td><b>${a}</b></td><td class="num">${n}</td><td class="small">${i}</td><td><button class="btn sm" onclick="toast('Örnek: ${a} şablonu indirilir')">⤓ Şablon</button> <button class="btn sm pri" onclick="toast('Örnek: önizleme — 12 ekle, 3 güncelle, 1 hata (satır 7: Makine grubu bulunamadı)')">⤒ Excel'den yükle</button></td></tr>`).join('')}</table></div></div>`;
+
+V.sistem = () => `<div class="kpis"><div class="kpi"><div class="n">${PI.sicaklik}°C</div><div class="l">İşlemci sıcaklığı ${pill(['NORMAL','ok','✓'])}</div></div><div class="kpi"><div class="n">${PI.cihaz}</div><div class="l">Bağlı cihaz (tablet/PC/telefon)</div></div><div class="kpi"><div class="n">09:45</div><div class="l">Son yedek (15 dk'da bir)</div></div><div class="kpi"><div class="n">✓</div><div class="l">Saat senkron</div></div></div>
+ <div class="grid2"><div class="card"><h2>Sunucu</h2><table>${[['Cihaz',PI.model],['Disk',PI.disk],['Bellek',PI.ram],['Çalışma süresi',PI.calisma],['Saat',PI.saat],['Güç',PI.ups],['Adres',`http://${PI.ad} · http://${PI.ip}`],['Servis','systemd · çökünce otomatik yeniden başlar · açılışta kendiliğinden çalışır']].map(([a,b])=>`<tr><th style="width:38%">${a}</th><td>${b}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Yedekler</h2><div class="wrap"><table><tr><th>Zaman</th><th>Tür</th><th class="num">Boyut</th><th>Hedef</th></tr>${PI.yedekler.map(y=>`<tr><td>${y[0]}</td><td>${y[1]}</td><td class="num">${y[2]}</td><td class="small">${y[3]}</td></tr>`).join('')}</table></div>
+ <div class="row" style="margin-top:10px"><button class="btn pri" onclick="toast('Örnek: yedek indirildi')">⤓ Yedek indir</button><button class="btn" onclick="toast('Örnek: yedek seçilir, önce mevcut durum yedeklenir')">⤒ Geri yükle</button></div></div></div>
+ <div class="card"><h2>Güncelleme ve ağ</h2><p class="small">Güncelleme internetsiz: yeni sürüm dosyası (.tar.gz, imzalı) buradan yüklenir → önce yedek alınır → uygulama yeniden başlar; sorun olursa önceki sürüme tek tıkla dönülür.</p>
+ <div class="row"><button class="btn" onclick="toast('Örnek: güncelleme paketi yükleme')">⤒ Güncelleme yükle</button><button class="btn" onclick="toast('Örnek: önceki sürüme dönüldü')">↶ Önceki sürüme dön</button><button class="btn" onclick="toast('Örnek: güvenli kapatma')">⏻ Güvenli kapat / yeniden başlat</button></div>
+ <p class="small muted">İzlenen klasör: Pi üzerindeki paylaşım <span class="mono">\\\\fkt\\gelen</span> — ERP genel görünüm, PDF ve stok dosyaları buraya bırakılır. Yedekler ayrıca Windows ortak klasörüne kopyalanır.</p></div>`;
+
+V.mimari = () => `<div class="card"><h2>Raspberry Pi merkezli sistem mimarisi</h2>
+<svg viewBox="0 0 960 470" width="100%" role="img" aria-label="Sistem mimarisi şeması" style="max-width:960px;font-family:inherit">
+ <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+ <g fill="none" stroke="currentColor" stroke-width="1.5" color="var(--muted)">
+  <line x1="480" y1="150" x2="480" y2="205" marker-end="url(#ar)"/><line x1="380" y1="250" x2="215" y2="330" marker-end="url(#ar)"/><line x1="480" y1="275" x2="480" y2="330" marker-end="url(#ar)"/><line x1="580" y1="250" x2="745" y2="330" marker-end="url(#ar)"/>
+  <line x1="650" y1="90" x2="790" y2="90" marker-end="url(#ar)" stroke-dasharray="5 4"/><line x1="310" y1="90" x2="175" y2="90" marker-end="url(#ar)" stroke-dasharray="5 4"/></g>
+ <g font-size="13">
+  <rect x="310" y="30" width="340" height="120" rx="12" fill="var(--infob)" stroke="var(--brand2)" stroke-width="2"/>
+  <text x="480" y="55" text-anchor="middle" font-weight="700" fill="var(--ink)">Raspberry Pi 5 — fabrika sunucusu</text>
+  <text x="480" y="77" text-anchor="middle" fill="var(--ink)">Node.js uygulaması (systemd servisi)</text>
+  <text x="480" y="97" text-anchor="middle" fill="var(--ink)">SQLite veritabanı · NVMe/USB SSD (SD kart değil)</text>
+  <text x="480" y="117" text-anchor="middle" fill="var(--ink)">RTC saat pili · UPS · yerel NTP</text>
+  <text x="480" y="137" text-anchor="middle" fill="var(--muted)">http://fkt.local · sabit IP</text>
+  <rect x="20" y="55" width="155" height="75" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="97" y="80" text-anchor="middle" font-weight="700" fill="var(--ink)">USB yedek disk</text><text x="97" y="100" text-anchor="middle" fill="var(--muted)">15 dk + günlük</text><text x="97" y="118" text-anchor="middle" fill="var(--muted)">yedek</text>
+  <rect x="790" y="45" width="155" height="95" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="867" y="68" text-anchor="middle" font-weight="700" fill="var(--ink)">Windows ortak</text><text x="867" y="86" text-anchor="middle" font-weight="700" fill="var(--ink)">klasör (SMB)</text><text x="867" y="106" text-anchor="middle" fill="var(--muted)">ERP dökümü, PDF →</text><text x="867" y="124" text-anchor="middle" fill="var(--muted)">← yedek kopyası</text>
+  <rect x="380" y="205" width="200" height="70" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="480" y="232" text-anchor="middle" font-weight="700" fill="var(--ink)">Fabrika Wi‑Fi / kablolu ağ</text><text x="480" y="252" text-anchor="middle" fill="var(--muted)">yerel ağ · internet gerekmez</text>
+  <rect x="40" y="330" width="250" height="120" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="165" y="355" text-anchor="middle" font-weight="700" fill="var(--ink)">Alan tabletleri</text><text x="165" y="377" text-anchor="middle" fill="var(--ink)">Kesim · Büküm · Kaynak · Boya</text><text x="165" y="397" text-anchor="middle" fill="var(--ink)">Döşeme · Montaj · Kalite · Depo</text><text x="165" y="420" text-anchor="middle" fill="var(--muted)">USB/BT barkod okuyucu:</text><text x="165" y="438" text-anchor="middle" fill="var(--muted)">sicil · iş kartı · kalıp · kasa</text>
+  <rect x="355" y="330" width="250" height="120" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="480" y="355" text-anchor="middle" font-weight="700" fill="var(--ink)">Ofis bilgisayarları</text><text x="480" y="377" text-anchor="middle" fill="var(--ink)">Planlama · Satın alma · Yönetim</text><text x="480" y="397" text-anchor="middle" fill="var(--ink)">yalnız tarayıcı, kurulum yok</text><text x="480" y="420" text-anchor="middle" fill="var(--muted)">iş kartı, etiket, rapor</text><text x="480" y="438" text-anchor="middle" fill="var(--muted)">yazdırma buradan</text>
+  <rect x="670" y="330" width="250" height="120" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="795" y="355" text-anchor="middle" font-weight="700" fill="var(--ink)">Telefonlar</text><text x="795" y="377" text-anchor="middle" fill="var(--ink)">Müdür · bakım · depo</text><text x="795" y="397" text-anchor="middle" fill="var(--ink)">QR ile bağlanır</text><text x="795" y="420" text-anchor="middle" fill="var(--muted)">duruş / arıza bildirimi,</text><text x="795" y="438" text-anchor="middle" fill="var(--muted)">pano izleme</text>
+ </g></svg>
+<ul class="small"><li><b>Tek sunucu:</b> Pi sürekli açık; diğer cihazlarda program yok, yalnızca tarayıcı. Bu yüzden önceki "sunucuyu ara, yoksa kendin ol" mantığı gerekmez.</li>
+<li><b>Veri güvenliği:</b> SD kart değil SSD; elektrik kesintisine UPS + güvenli kapanış; 15 dakikada bir yedek USB diske ve Windows ortak klasörüne.</li>
+<li><b>Saat:</b> Pi'de pil yoksa internetsiz ortamda saat kayar ve tüm kayıt zamanları bozulur → RTC pili (Pi 5) veya ağdaki bir saat kaynağı şart.</li>
+<li><b>Yedek Pi:</b> aynı kurulumlu ikinci Pi (veya bir PC) dolapta durur; ana Pi bozulursa son yedek yüklenip 15 dakikada devreye alınır.</li></ul></div>`;
+
+V.yonetim = () => `<div class="card"><h2>Kullanıcılar ve roller</h2><p class="small muted">Operatörler yalnızca kendi alanının atölye ekranını görür ve giriş yapar. Planlama emir açar; izleyici sadece görür.</p>
+ <div class="wrap"><table><tr><th>Ad</th><th>Rol</th><th>Alan</th><th>Durum</th></tr>${USERS.map(u=>`<tr><td>${u[0]}</td><td>${u[1]}</td><td>${u[2]}</td><td>${pill(['AKTİF','ok','●'])}</td></tr>`).join('')}</table></div></div>
+ <div class="grid2"><div class="card"><h2>Alanlar ve tezgâhlar</h2>${STATIONS.map(s=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${s.ad}</b> <span class="small muted">${s.tezgah.join(', ')}</span></div>`).join('')}</div>
+ <div class="card"><h2>Mevcut sistemden gelenler</h2><ul class="small"><li>Genel görünüm + sipariş PDF'i okuma, FIFO stok dağıtımı</li><li>Sevkiyat, Code128 etiket, Excel çıktısı</li><li>İşlem kaydı, yedek/geri yükleme, çakışma uyarısı, telefon + QR</li></ul></div></div>`;
+
+// ------------------------------------------------------------------ CERCEVE
+function modal(title, html){ const bg=document.createElement('div'); bg.className='modal-bg'; bg.innerHTML=`<div class="modal"><header><span>${title}</span><button class="btn sm" aria-label="Kapat">✕</button></header><div class="body">${html}</div></div>`; bg.onclick=e=>{if(e.target===bg||e.target.closest('header button'))bg.remove();}; document.body.appendChild(bg); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',3500); }
+function go(s){ S.screen=s; side.classList.remove('open'); render(); window.scrollTo(0,0); }
+function render(){
+  document.getElementById('nav').innerHTML = NAV.map(n=>n.length===1?`<div class="grp">${n[0]}</div>`:`<a href="#" class="${S.screen===n[0]?'on':''}" onclick="go('${n[0]}');return false"><span aria-hidden="true">${n[2]}</span>${n[1]}</a>`).join('');
+  document.getElementById('title').textContent = (NAV.find(n=>n[0]===S.screen)||[])[1];
+  document.getElementById('content').innerHTML = V[S.screen]();
+}
+const side=document.getElementById('side');
+document.getElementById('clock').textContent='20.11.2026';
+render();
+</script>
+</body>
+</html>
