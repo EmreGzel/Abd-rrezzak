@@ -1,6 +1,6 @@
 # FKT Fabrika Yönetim Sistemi — Tasarım
 
-Tarih: 20.11.2026 · Durum: taslak (onay bekliyor) · Temel: `fkt-takip/` (mevcut sipariş takip sistemi)
+Tarih: 20.11.2026 · Durum: onaylandı (20.11.2026) · Temel: `fkt-takip/` (mevcut sipariş takip sistemi)
 
 ## 1. Amaç ve neden
 
@@ -180,3 +180,31 @@ Tablo/sütun adlarının ayrıntısı, ekran yerleşimleri (mevcut tasarım dili
   Aşama 2'ye basit **mal kabul** ekranı eklenir (ürün, miktar, lot, irsaliye) — tüketim buradan düşer.
 - **Mevcut UE- emirleri:** taşıma sırasında tek adımlı ("Genel üretim") iş emrine dönüştürülür, geçmişleri korunur.
 - **Ürün kodu:** `urun.kod` = ERP "Malzeme Kodu" (sipariş satırlarıyla aynı anahtar).
+
+## 15. Kullanıcının onayladığı kararlar (20.11.2026, "önerilerine uygun şekilde")
+
+1. **Stok kaynağı bu sistemdir.** ERP stok tablosu yalnızca karşılaştırma için yüklenir: fark raporu üretir,
+   kullanıcı satır satır onaylamadan stoğu değiştirmez. (Mevcut "SAYIM/eşitle" otomatik davranışı kaldırılır;
+   ilk kurulumdaki başlangıç stoğu yüklemesi kalır.)
+2. **Atölye:** tablet alana/makineye aittir (cihaz hesabı, rol Operatör); operatör **sicil kartını okutur**
+   (Code128 sicil kartı sistemden basılır). Ayrı **USB/Bluetooth barkod okuyucu** (klavye gibi çalışır);
+   kamera ile okuma yok. **Ekip çalışması** desteklenir: bir üretim kaydında birden fazla personel olabilir,
+   sağlam/fire/süre ekipteki kişilere **eşit** bölünür. Bu yüzden `uretim_kaydi_personel` ara tablosu eklenir.
+3. **Çok seviyeli ürün:** her yarı mamul **kendi iş emriyle** üretilir ve ara stoğa girer; üst ürünün emri
+   alt parçaları stoktan tüketir. Planlama eksiği seviye seviye açar (üst ürünün eksiği → alt parça ihtiyacı).
+4. **Sunucu:** sabit, sürekli açık bir sunucu bilgisayar (rol "Her zaman sunucu" önerilir). Veritabanı yedeği
+   **15 dakikada bir** ortak klasöre (çalışma sırasında tutarlı kopya: SQLite `VACUUM INTO` / backup API) +
+   günlük yedek. Sunucu bozulursa başka bilgisayar son yedekten açılır (en fazla ~15 dk veri kaybı).
+   Otomatik keşif/istemci davranışı korunur.
+
+Benim kararlarım (kullanıcı bu konularda öneri bekledi):
+
+5. **Wi-Fi / bağlantısız çalışma:** ilk sürüm çevrimiçi çalışır. Her giriş istemcide üretilen tekil kimlikle
+   gönderilir (sunucu aynı kimliği ikinci kez kaydetmez), bağlantı yoksa ekran kırmızı uyarı verir ve giriş
+   cihazda bekletilip bağlantı gelince **otomatik tekrar gönderilir** (yerel kuyruk, cihaz başına). Bu,
+   tam çevrimdışı çalışmanın küçük ve güvenli bir alt kümesidir.
+6. **Ana veri:** mevcut Excel/ERP listeleri olduğu varsayılır; her tanım için indirilebilir Excel şablonu ve
+   hata gösteren yükleme yapılır. Standart süre zorunlu değildir; tanımsızsa verimlilik/OEE o iş için
+   hesaplanmaz ve sistem fiili süreleri toplayıp **"önerilen standart süre"** (son 30 günün medyanı) gösterir.
+7. **Kasa:** kasalar FKT'nin malıdır; FKT içinde, tedarikçilerde ve müşterilerde dolaşabilir. Bunun için
+   `cari` (müşteri/tedarikçi; kod, ad, tür) tablosu eklenir. Depozito takibi ilk sürümde yok (alan bırakılır).
